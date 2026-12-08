@@ -498,14 +498,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10%;
+      gap: 10px;
     }
     .gaming-title {
       font-weight: 800;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
+      line-height: 1.15;
       color: #1b436e;
-      white-space: nowrap;
-      flex-shrink: 0;
+      white-space: normal;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .gaming-result {
       --fill-approved-pct: 0%;
@@ -515,9 +517,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: 1 1 auto;
+      flex: 0 0 66%;
+      width: 66%;
       min-width: 0;
-      height: 30px;
+      height: 32px;
       background:
         linear-gradient(
           90deg,
@@ -558,13 +561,13 @@
     }
 
     .zone-card.active-zone {
-      border: 1.5px solid #b5cfe8;
-      background: #f5f9fd;
+      border: 1.5px solid #b5dec6;
+      background: #e7f5ed;
     }
-    .zone-card.active-zone .zone-title { color: #1b436e; }
-    .zone-card.active-zone .zone-count-note { color: #5b728a; font-weight: 700; }
-    .zone-card.active-zone .zone-meta-right { color: #475569; font-weight: 600; }
-    .zone-card.active-zone .zone-countdown { color: #1b436e; }
+    .zone-card.active-zone .zone-title { color: #215e3b; }
+    .zone-card.active-zone .zone-count-note { color: #3f6f51; font-weight: 700; }
+    .zone-card.active-zone .zone-meta-right { color: #3f6f51; font-weight: 600; }
+    .zone-card.active-zone .zone-countdown { color: #215e3b; }
 
     .zone-card.improve-zone {
       border: 1.5px solid var(--peach-border);
@@ -590,10 +593,11 @@
       gap: 7px;
       min-width: 0;
       flex: 1 1 auto;
+      width: 100%;
     }
     .zone-title {
       font-size: 1.08rem;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--text);
       min-width: 0;
       white-space: nowrap;
@@ -629,15 +633,16 @@
       font-weight: 600;
       padding: 7px 10px;
       border-radius: 9px;
-      background: #eef6fd;
-      border: 1px solid #c3d9ec;
-      color: #1e3a5f;
-      margin-bottom: 12px;
+      background: #f8fcf9;
+      border: 1px solid #b5dec6;
+      color: #215e3b;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       flex-wrap: wrap;
       gap: 4px 10px;
+      text-align: center;
     }
     .zone-summary-strip.earned {
       background: var(--mint-bg);
@@ -649,24 +654,27 @@
       border-color: #ecc49b;
       color: #7c3b08;
     }
-    .zone-bonus-oval {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 999px;
-      background: #e9f7ef;
-      border: 1.5px solid #b3dec4;
-      color: #1f5e3b;
-      font-size: 0.74rem;
-      font-weight: 800;
-      line-height: 1;
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
+.zone-bonus-oval {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 148px;
+  height: 29px;
+  padding: 0 10px 0 12px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: #e9f7ef;
+  border: 1.5px solid #b3dec4;
+  color: #1f5e3b;
+  font-size: 0.89rem;
+  font-weight: 800;
+  line-height: 1;
+  white-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
     .zone-bonus-oval.earned {
       background: #cdeed9;
       border-color: #9ad1b0;
@@ -690,15 +698,15 @@
       font-weight: 900;
       line-height: 1;
     }
-    .zone-bonus-check.uncollected {
-      width: auto;
-      height: auto;
-      border-radius: 0;
-      background: transparent;
-      color: #4f8c69;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
+.zone-bonus-check.uncollected {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: transparent;
+  color: #4f8c69;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
 
     .task-list { display: flex; flex-direction: column; gap: 10px; }
 
@@ -919,9 +927,9 @@
       text-align: left;
     }
     .collapsed-zone.done {
-      background: var(--mint-bg);
-      border-color: var(--mint-border);
-      color: var(--mint-text);
+      background: #e7f5ed;
+      border-color: #b5dec6;
+      color: #215e3b;
     }
     .collapsed-zone.pending-done {
       background: #e7f5ed;
@@ -932,13 +940,14 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      margin-left: 8px;
       font-size: 0.8rem;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .collapsed-preview-body {
-      background: #ffffff;
+      background: #f8fcf9;
       border: 1.5px solid #b5dec6;
       border-top: none;
       border-radius: 0 0 12px 12px;
@@ -974,6 +983,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-left: 8px;
       font-size: 0.8rem;
       color: #3f6f51;
       white-space: nowrap;
@@ -2711,9 +2721,12 @@
     };
   }
 
-  function getZoneStatus(d = new Date()) {
-    const mins = d.getHours() * 60 + d.getMinutes();
+  function getZoneStatus(d = new Date(), uid = activeChildId) {
     const s = getActiveSchedule(d);
+    if (uid === "test") {
+      return { active: "evening", passed: ["morning", "afternoon"], upcoming: [], currentEnd: s.eveningEnd };
+    }
+    const mins = d.getHours() * 60 + d.getMinutes();
     const mStart = timeToMinutes(s.morningStart, 360);
     const mEnd = timeToMinutes(s.morningEnd, 660);
     const aEnd = timeToMinutes(s.afternoonEnd, 1200);
@@ -3529,7 +3542,7 @@
     const prevEntry = baseDayObj.completed?.[taskId];
     const wasImproved = getEntryStatus(prevEntry) === "improve" || Boolean(prevEntry?.wasImproved);
 
-    const status = getZoneStatus(now);
+    const status = getZoneStatus(now, uid);
     const isOnTime = prevEntry ? Boolean(prevEntry.onTime) : (status.active === task.zone);
     const fullPts = Number(task.points) || 10;
 
@@ -3612,22 +3625,33 @@
     if (zoneBonusVal <= 0) return "";
     const bonusState = dayBd.zoneBonusState[zoneKey] || "none";
     if (bonusState === "approved") {
-      return `<span class="zone-bonus-oval earned">Bonus: +${zoneBonusVal} pkt <span class="zone-bonus-check" title="Bonus zdobyty">✓</span></span>`;
+      return `<span class="zone-bonus-oval earned">Bonus: ${zoneBonusVal} pkt <span class="zone-bonus-check" title="Bonus zdobyty">✓</span></span>`;
     }
     const extraCls = bonusState === "pending" ? " pending" : "";
-    return `<span class="zone-bonus-oval${extraCls}">Bonus: +${zoneBonusVal} pkt <span class="zone-bonus-check uncollected" title="Bonus niezdobyty">✓</span></span>`;
+    return `<span class="zone-bonus-oval${extraCls}">Bonus: ${zoneBonusVal} pkt <span class="zone-bonus-check uncollected" title="Bonus niezdobyty">✓</span></span>`;
   }
 
-  function renderZoneHeaderLeft(zoneKey, bonusVals, dayBd, isMainTitle = false) {
-    const titleHtml = isMainTitle
-      ? `<span>${ZONE_LABELS[zoneKey]}</span>`
-      : `<div class="zone-title">${ZONE_LABELS[zoneKey]}</div>`;
+  function renderZoneHeaderLeft(zoneKey, bonusVals, dayBd) {
     return `
       <span class="zone-head-left">
-        ${titleHtml}
+        <div class="zone-title">${ZONE_LABELS[zoneKey]}</div>
         ${buildZoneBonusOvalHtml(zoneKey, bonusVals, dayBd)}
       </span>
     `;
+  }
+
+  function getZonePointsSummary(zTasks, completedMap) {
+    const zoneMaxTaskPts = zTasks.reduce((s, t) => s + (Number(t.points) || 0), 0);
+    const zoneEarnedTaskPts = zTasks.reduce((s, t) => {
+      const done = completedMap[t.id];
+      if (!done) return s;
+      const st = getEntryStatus(done);
+      const fullPts = getEntryFullPoints(done, t);
+      if (st === "approved" || st === "pending") return s + fullPts;
+      if (st === "improve") return s + getHalfPoints(fullPts);
+      return s;
+    }, 0);
+    return { zoneEarnedTaskPts, zoneMaxTaskPts };
   }
 
   function renderApp() {
@@ -3689,7 +3713,7 @@
     badgeEl.style.setProperty("--fill-approved-pct", `${dayApprovedPct.toFixed(2)}%`);
     badgeEl.style.setProperty("--fill-pending-end-pct", `${dayTotalPctBar.toFixed(2)}%`);
 
-    const status = getZoneStatus(now);
+    const status = getZoneStatus(now, uid);
     const container = document.getElementById("app-content");
     let html = "";
 
@@ -3700,18 +3724,21 @@
       const bState = dayBd.zoneBonusState[zKey] || "none";
       const cls = bState === "approved" ? "done" : (bState === "pending" ? "pending-done" : "");
       const isOpen = expandedPassedZones.has(zKey);
+      const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(zTasks, completedMap);
 
       html += `
         <div class="collapsed-zone-wrap">
           <button type="button" class="collapsed-zone ${cls} ${isOpen ? "open-preview" : ""}" onclick="togglePassedZonePreview('${zKey}')" aria-expanded="${isOpen}">
-            ${renderZoneHeaderLeft(zKey, bVals, dayBd, false)}
+            ${renderZoneHeaderLeft(zKey, bVals, dayBd)}
             <span class="collapsed-right">
               <span>${isOpen ? "▲" : "▼"}</span>
             </span>
           </button>
           ${isOpen ? `
             <div class="collapsed-preview-body">
-              <div class="preview-banner">Podgląd zamkniętej strefy (tylko do odczytu)</div>
+              <div class="zone-summary-strip">
+                <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
+              </div>
               <div class="task-list">
                 ${zTasks.map(t => renderPassedTaskReadOnly(t)).join("")}
               </div>
@@ -3724,16 +3751,7 @@
     // 2. Otwarta pora dnia
     if (status.active) {
       const activeTasks = todaysTasks.filter(t => t.zone === status.active);
-      const zoneMaxTaskPts = activeTasks.reduce((s, t) => s + (Number(t.points) || 0), 0);
-      const zoneEarnedTaskPts = activeTasks.reduce((s, t) => {
-        const done = completedMap[t.id];
-        if (!done) return s;
-        const st = getEntryStatus(done);
-        const fullPts = getEntryFullPoints(done, t);
-        if (st === "approved" || st === "pending") return s + fullPts;
-        if (st === "improve") return s + getHalfPoints(fullPts);
-        return s;
-      }, 0);
+      const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(activeTasks, completedMap);
 
       const endLabel = status.currentEnd;
       const visibleActiveTasks = activeTasks.filter(t => getEntryStatus(completedMap[t.id]) !== "improve");
@@ -3753,8 +3771,8 @@
         <div class="zone-card active-zone">
           <div class="zone-header-wrap">
             <div class="zone-header-top">
-              ${renderZoneHeaderLeft(status.active, bVals, dayBd, true)}
-              <div class="zone-meta-right">Otwarta do <strong>${endLabel}</strong></div>
+              ${renderZoneHeaderLeft(status.active, bVals, dayBd)}
+              <div class="zone-meta-right">Do <strong>${endLabel}</strong></div>
             </div>
           </div>
           <div class="zone-summary-strip">
@@ -3780,7 +3798,7 @@
               <div class="zone-meta-right">Zamknięto o <strong>${status.endedAt}</strong></div>
             </div>
           </div>
-          <p style="color:var(--muted); margin:0; font-size:0.88rem;">Wszystkie strefy na dziś zostały zamknięte o <strong>${status.endedAt}</strong>.</p>
+          <p style="color:var(--muted); margin:0; font-size:0.88rem; text-align:center; ">Wszystkie strefy na dziś zostały zamknięte o <strong>${status.endedAt}</strong>.</p>
         </div>
       `;
     }
@@ -3837,11 +3855,12 @@
       const zTasks = todaysTasks.filter(t => t.zone === zKey);
       const openTime = zKey === "morning" ? sched.morningStart : (zKey === "afternoon" ? sched.morningEnd : sched.afternoonEnd);
       const isExpanded = expandedUpcomingZones.has(zKey);
+      const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(zTasks, completedMap);
 
       html += `
         <div class="upcoming-zone-box">
           <button class="upcoming-zone-trigger" onclick="toggleUpcomingZone('${zKey}')" aria-expanded="${isExpanded}">
-            ${renderZoneHeaderLeft(zKey, bVals, dayBd, false)}
+            ${renderZoneHeaderLeft(zKey, bVals, dayBd)}
             <span class="upcoming-zone-right">
               <span>Od ${openTime}</span>
               <span class="upcoming-chevron">${isExpanded ? "▲ Ukryj" : "▼ Podgląd"}</span>
@@ -3849,6 +3868,9 @@
           </button>
           ${isExpanded ? `
             <div class="upcoming-preview-body">
+              <div class="zone-summary-strip">
+                <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
+              </div>
               <div class="task-list">
                 ${zTasks.length ? zTasks.map(t => renderPreviewTaskItem(t)).join("") : `<p style="color:var(--muted); margin:0; font-size:0.86rem;">Brak zaplanowanych zadań w tej strefie.</p>`}
               </div>
@@ -4694,7 +4716,7 @@
     const dayRecord = await loadDayRecordForDate(historyDate, uid);
     const scheduledTasks = sortTasks(getTasksForUser(uid).filter(t => isTaskForDate(t, historyDate)));
     const completedMap = dayRecord.completed || {};
-    const liveStatus = dateKey === todayKey ? getZoneStatus(now) : null;
+    const liveStatus = dateKey === todayKey ? getZoneStatus(now, uid) : null;
 
     const classified = scheduledTasks.map((t, baseIdx) => {
       const done = completedMap[t.id];
