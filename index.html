@@ -595,6 +595,13 @@
       flex: 1 1 auto;
       width: 100%;
     }
+    .zone-title-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      gap: 1px;
+    }
     .zone-title {
       font-size: 1.08rem;
       font-weight: 600;
@@ -603,6 +610,14 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .zone-open-sub {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #3f6f51;
+      line-height: 1.1;
+      white-space: nowrap;
     }
     .zone-count-note {
       font-size: 0.85rem;
@@ -2723,9 +2738,6 @@
 
   function getZoneStatus(d = new Date(), uid = activeChildId) {
     const s = getActiveSchedule(d);
-    if (uid === "test") {
-      return { active: "evening", passed: ["morning", "afternoon"], upcoming: [], currentEnd: s.eveningEnd };
-    }
     const mins = d.getHours() * 60 + d.getMinutes();
     const mStart = timeToMinutes(s.morningStart, 360);
     const mEnd = timeToMinutes(s.morningEnd, 660);
@@ -3631,10 +3643,13 @@
     return `<span class="zone-bonus-oval${extraCls}">Bonus: ${zoneBonusVal} pkt <span class="zone-bonus-check uncollected" title="Bonus niezdobyty">✓</span></span>`;
   }
 
-  function renderZoneHeaderLeft(zoneKey, bonusVals, dayBd) {
+  function renderZoneHeaderLeft(zoneKey, bonusVals, dayBd, subText = "") {
     return `
       <span class="zone-head-left">
-        <div class="zone-title">${ZONE_LABELS[zoneKey]}</div>
+        <div class="zone-title-group">
+          <div class="zone-title">${ZONE_LABELS[zoneKey]}</div>
+          ${subText ? `<div class="zone-open-sub">${subText}</div>` : ""}
+        </div>
         ${buildZoneBonusOvalHtml(zoneKey, bonusVals, dayBd)}
       </span>
     `;
@@ -3860,10 +3875,9 @@
       html += `
         <div class="upcoming-zone-box">
           <button class="upcoming-zone-trigger" onclick="toggleUpcomingZone('${zKey}')" aria-expanded="${isExpanded}">
-            ${renderZoneHeaderLeft(zKey, bVals, dayBd)}
+            ${renderZoneHeaderLeft(zKey, bVals, dayBd, `od: ${openTime}`)}
             <span class="upcoming-zone-right">
-              <span>Od ${openTime}</span>
-              <span class="upcoming-chevron">${isExpanded ? "▲ Ukryj" : "▼ Podgląd"}</span>
+              <span class="upcoming-chevron">${isExpanded ? "▲" : "▼"}</span>
             </span>
           </button>
           ${isExpanded ? `
