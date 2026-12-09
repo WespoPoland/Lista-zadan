@@ -505,7 +505,7 @@
       gap: 10px;
     }
     .gaming-title {
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.92rem;
       line-height: 1.15;
       color: #1b436e;
@@ -603,6 +603,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
+      text-align: left;
       min-width: 0;
       gap: 1px;
     }
@@ -673,27 +674,31 @@
       border-color: #ecc49b;
       color: #7c3b08;
     }
-.zone-bonus-oval {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  width: 148px;
-  height: 29px;
-  padding: 0 10px 0 12px;
-  margin-left: auto;
-  border-radius: 999px;
-  background: #e9f7ef;
-  border: 1.5px solid #b3dec4;
-  color: #1f5e3b;
-  font-size: 0.89rem;
-  font-weight: 800;
-  line-height: 1;
-  white-height: 1;
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
+    .zone-bonus-oval {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      width: 148px;
+      height: 29px;
+      padding: 0 10px 0 12px;
+      margin-left: auto;
+      border-radius: 999px;
+      background: #e9f7ef;
+      border: 1.5px solid #b3dec4;
+      color: #1f5e3b;
+      font-size: 0.89rem;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .zone-card.active-zone .zone-bonus-oval {
+      background: #ffffff;
+      border-color: #b7dec7;
+      color: #1f5e3b;
+    }
     .zone-bonus-oval.earned {
       background: #cdeed9;
       border-color: #9ad1b0;
@@ -717,15 +722,15 @@
       font-weight: 900;
       line-height: 1;
     }
-.zone-bonus-check.uncollected {
-  width: 15px;
-  height: 15px;
-  border-radius: 999px;
-  background: transparent;
-  color: #4f8c69;
-  font-size: 0.78rem;
-  font-weight: 800;
-}
+    .zone-bonus-check.uncollected {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: transparent;
+      color: #4f8c69;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
 
     .task-list { display: flex; flex-direction: column; gap: 10px; }
 
@@ -863,8 +868,12 @@
     }
 
     .pts-badge {
+      display: inline-flex;
+      align-items: center;
       background: #e1f1fc;
       color: #1e5782;
+      font-size: 0.78rem;
+      line-height: 1.25;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 6px;
@@ -873,10 +882,10 @@
       background: var(--peach-bg);
       border: 1px solid var(--peach-border);
       color: var(--peach-text);
-      font-weight: 400;
+      font-weight: 500;
     }
     .pts-badge.improve-pts strong {
-      font-weight: 800;
+      font-weight: 700;
       color: #5e2f0c;
     }
 
@@ -891,8 +900,12 @@
     }
 
     .stamp-badge {
+      display: inline-flex;
+      align-items: center;
       background: var(--mint-bg);
       color: var(--mint-text);
+      font-size: 0.78rem;
+      line-height: 1.25;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 6px;
@@ -926,17 +939,24 @@
       white-space: nowrap;
     }
 
-    .collapsed-zone-wrap { margin-bottom: 10px; }
-    .collapsed-zone {
+    .collapsed-zone-wrap,
+    .upcoming-zone-box {
+      background: #f1f4f7;
+      border: 1.5px solid #d5dde5;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .collapsed-zone,
+    .upcoming-zone-trigger {
       width: 100%;
-      background: #e7f5ed;
-      color: #215e3b;
-      padding: 12px 15px;
-      border-radius: 12px;
-      border: 1.5px solid #b5dec6;
+      background: transparent;
+      border: none;
+      padding: 13px 15px;
       font-family: inherit;
       font-size: 0.86rem;
       font-weight: 600;
+      color: #64748b;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -945,78 +965,36 @@
       cursor: pointer;
       text-align: left;
     }
-    .collapsed-zone.done {
-      background: #e7f5ed;
-      border-color: #b5dec6;
-      color: #215e3b;
+    .collapsed-zone .zone-title,
+    .upcoming-zone-trigger .zone-title {
+      color: #4f6075;
     }
-    .collapsed-zone.pending-done {
-      background: #e7f5ed;
-      border-color: #b5dec6;
-      color: #215e3b;
+    .collapsed-zone .zone-open-sub,
+    .upcoming-zone-trigger .zone-open-sub {
+      color: #76879c;
+      opacity: 0.95;
     }
-    .collapsed-right {
+    .collapsed-right,
+    .upcoming-zone-right,
+    .upcoming-chevron {
       display: flex;
       align-items: center;
       gap: 6px;
       margin-left: 8px;
       font-size: 0.8rem;
       font-weight: 700;
+      color: #76879c;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .collapsed-preview-body {
-      background: #f8fcf9;
-      border: 1.5px solid #b5dec6;
-      border-top: none;
-      border-radius: 0 0 12px 12px;
-      padding: 10px 12px;
+    .collapsed-zone.open-preview {
+      border-radius: 14px 14px 0 0;
     }
-    .collapsed-zone.open-preview { border-radius: 12px 12px 0 0; }
-
-    .upcoming-zone-box {
-      background: #e7f5ed;
-      border: 1.5px solid #b5dec6;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-    .upcoming-zone-trigger {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 12px 15px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: #215e3b;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-      cursor: pointer;
-      text-align: left;
-    }
-    .upcoming-zone-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: 8px;
-      font-size: 0.8rem;
-      color: #3f6f51;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .upcoming-chevron {
-      font-size: 0.72rem;
-      color: #215e3b;
-      font-weight: 700;
-    }
+    .collapsed-preview-body,
     .upcoming-preview-body {
-      background: #f8fcf9;
-      border-top: 1px solid #b5dec6;
-      padding: 12px 14px;
+      background: #f8fafc;
+      border-top: 1px solid #dce3ea;
+      padding: 10px 12px;
     }
     .preview-banner {
       font-size: 0.78rem;
@@ -2215,7 +2193,7 @@
         <div class="weekly-bar-row">
           <button type="button" id="ui-child-badge" class="user-pill-tag" onclick="goToLauncher()" title="Zmień profil">Filip</button>
           <div class="weekly-kieszonkowe-row">
-            <div class="weekly-kieszonkowe-title">Kieszonkowe</div>
+            <div class="weekly-kieszonkowe-title">Kasa</div>
             <button type="button" id="ui-weekly-allowance-max" class="allowance-pill-progress" onclick="toggleWeeklyDiagBox()" title="Kliknij, aby rozwinąć lub zwinąć szczegóły wyliczeń" aria-expanded="false" aria-controls="ui-weekly-debug-diag">0,00 zł / 0,00 zł</button>
           </div>
         </div>
@@ -3641,10 +3619,10 @@
     if (zoneBonusVal <= 0) return "";
     const bonusState = dayBd.zoneBonusState[zoneKey] || "none";
     if (bonusState === "approved") {
-      return `<span class="zone-bonus-oval earned">Bonus: ${zoneBonusVal} pkt <span class="zone-bonus-check" title="Bonus zdobyty">✓</span></span>`;
+      return `<span class="zone-bonus-oval earned">Bonus: +${zoneBonusVal} pkt <span class="zone-bonus-check" title="Bonus zdobyty">✓</span></span>`;
     }
     const extraCls = bonusState === "pending" ? " pending" : "";
-    return `<span class="zone-bonus-oval${extraCls}">Bonus: ${zoneBonusVal} pkt <span class="zone-bonus-check uncollected" title="Bonus niezdobyty">✓</span></span>`;
+    return `<span class="zone-bonus-oval${extraCls}">Bonus: +${zoneBonusVal} pkt <span class="zone-bonus-check uncollected" title="Bonus niezdobyty">✓</span></span>`;
   }
 
   function renderZoneHeaderLeft(zoneKey, bonusVals, dayBd, subText = "") {
@@ -3739,32 +3717,15 @@
     // 1. Zakończone pory dnia
     status.passed.forEach(zKey => {
       const zTasks = todaysTasks.filter(t => t.zone === zKey);
-      if (zTasks.length === 0) return;
-      const bState = dayBd.zoneBonusState[zKey] || "none";
-      const cls = bState === "approved" ? "done" : (bState === "pending" ? "pending-done" : "");
-      const isOpen = expandedPassedZones.has(zKey);
-      const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(zTasks, completedMap);
-
-      html += `
-        <div class="collapsed-zone-wrap">
-          <button type="button" class="collapsed-zone ${cls} ${isOpen ? "open-preview" : ""}" onclick="togglePassedZonePreview('${zKey}')" aria-expanded="${isOpen}">
-            ${renderZoneHeaderLeft(zKey, bVals, dayBd)}
-            <span class="collapsed-right">
-              <span>${isOpen ? "▲" : "▼"}</span>
-            </span>
-          </button>
-          ${isOpen ? `
-            <div class="collapsed-preview-body">
-              <div class="zone-summary-strip">
-                <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
-              </div>
-              <div class="task-list">
-                ${zTasks.map(t => renderPassedTaskReadOnly(t)).join("")}
-              </div>
-            </div>
-          ` : ""}
-        </div>
-      `;
+      html += renderCollapsedOrUpcomingZone({
+        mode: "passed",
+        zKey,
+        zTasks,
+        completedMap,
+        bVals,
+        dayBd,
+        isOpen: expandedPassedZones.has(zKey)
+      });
     });
 
     // 2. Otwarta pora dnia
@@ -3790,8 +3751,7 @@
         <div class="zone-card active-zone">
           <div class="zone-header-wrap">
             <div class="zone-header-top">
-              ${renderZoneHeaderLeft(status.active, bVals, dayBd)}
-              <div class="zone-meta-right">Do <strong>${endLabel}</strong></div>
+              ${renderZoneHeaderLeft(status.active, bVals, dayBd, `${status.active === "morning" ? "7:00" : status.active === "afternoon" ? "12:00" : "20:00"} - ${endLabel}`)}
             </div>
           </div>
           <div class="zone-summary-strip">
@@ -3817,7 +3777,7 @@
               <div class="zone-meta-right">Zamknięto o <strong>${status.endedAt}</strong></div>
             </div>
           </div>
-          <p style="color:var(--muted); margin:0; font-size:0.88rem; text-align:center; ">Wszystkie strefy na dziś zostały zamknięte o <strong>${status.endedAt}</strong>.</p>
+          <p style="color:var(--muted); margin:0; font-size:0.88rem; text-align:center;">Wszystkie strefy na dziś zostały zamknięte o <strong>${status.endedAt}</strong>.</p>
         </div>
       `;
     }
@@ -3838,7 +3798,7 @@
               <div class="zone-head-left">
                 <div class="zone-title" style="color:var(--orange);">Do poprawy<span class="zone-count-note" style="color:var(--orange);">(${improveTasks.length})</span></div>
               </div>
-              <div class="zone-meta-right" style="color:var(--orange);">${improveRightMeta}</div>
+              <div class="zone-meta-right" style="color:var(--orange); display:inline-flex; align-items:center; gap:5px;">${improveRightMeta} <span class="zone-bonus-check" title="Bonus zachowany">✓</span></div>
             </div>
           </div>
           <div class="task-list">
@@ -3872,36 +3832,93 @@
     const sched = getActiveSchedule(now);
     status.upcoming.forEach(zKey => {
       const zTasks = todaysTasks.filter(t => t.zone === zKey);
-      const openTime = zKey === "morning" ? sched.morningStart : (zKey === "afternoon" ? sched.morningEnd : sched.afternoonEnd);
-      const isExpanded = expandedUpcomingZones.has(zKey);
-      const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(zTasks, completedMap);
+      const openTime =
+        zKey === "morning"
+          ? sched.morningStart
+          : zKey === "afternoon"
+          ? sched.morningEnd
+          : sched.afternoonEnd;
+      const closeTime =
+        zKey === "morning"
+          ? sched.morningEnd
+          : zKey === "afternoon"
+          ? sched.afternoonEnd
+          : sched.eveningEnd;
 
-      html += `
-        <div class="upcoming-zone-box">
-          <button class="upcoming-zone-trigger" onclick="toggleUpcomingZone('${zKey}')" aria-expanded="${isExpanded}">
-            ${renderZoneHeaderLeft(zKey, bVals, dayBd, `od: ${openTime}`)}
-            <span class="upcoming-zone-right">
-              <span class="upcoming-chevron">${isExpanded ? "▲" : "▼"}</span>
-            </span>
-          </button>
-          ${isExpanded ? `
-            <div class="upcoming-preview-body">
-              <div class="zone-summary-strip">
-                <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
-              </div>
-              <div class="task-list">
-                ${zTasks.length ? zTasks.map(t => renderPreviewTaskItem(t)).join("") : `<p style="color:var(--muted); margin:0; font-size:0.86rem;">Brak zaplanowanych zadań w tej strefie.</p>`}
-              </div>
-            </div>
-          ` : ""}
-        </div>
-      `;
+      html += renderCollapsedOrUpcomingZone({
+        mode: "upcoming",
+        zKey,
+        zTasks,
+        completedMap,
+        bVals,
+        dayBd,
+        isOpen: expandedUpcomingZones.has(zKey),
+        openTime: `${openTime} - ${closeTime}`
+      });
     });
 
     if (html !== lastRenderedContentHtml) {
       container.innerHTML = html;
       lastRenderedContentHtml = html;
     }
+  }
+
+  function renderCollapsedOrUpcomingZone({
+    mode,
+    zKey,
+    zTasks,
+    completedMap,
+    bVals,
+    dayBd,
+    isOpen,
+    openTime = ""
+  }) {
+    const isPassed = mode === "passed";
+    if (isPassed && zTasks.length === 0) return "";
+
+    const wrapClass = isPassed ? "collapsed-zone-wrap" : "upcoming-zone-box";
+    const triggerClass = isPassed
+      ? `collapsed-zone ${isOpen ? "open-preview" : ""}`
+      : "upcoming-zone-trigger";
+    const rightClass = isPassed ? "collapsed-right" : "upcoming-zone-right";
+    const chevronClass = isPassed ? "" : `<span class="upcoming-chevron">${isOpen ? "▲" : "▼"}</span>`;
+    const bodyClass = isPassed ? "collapsed-preview-body" : "upcoming-preview-body";
+    const toggleHandler = isPassed
+      ? `togglePassedZonePreview('${zKey}')`
+      : `toggleUpcomingZone('${zKey}')`;
+
+    const headerLeft = isPassed
+      ? renderZoneHeaderLeft(zKey, bVals, dayBd)
+      : renderZoneHeaderLeft(zKey, bVals, dayBd, openTime);
+
+    const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(zTasks, completedMap);
+
+    const tasksHtml = zTasks.length
+      ? zTasks
+          .map(t => (isPassed ? renderPassedTaskReadOnly(t) : renderPreviewTaskItem(t)))
+          .join("")
+      : `<p style="color:var(--muted); margin:0; font-size:0.86rem;">Brak zaplanowanych zadań w tej strefie.</p>`;
+
+    return `
+      <div class="${wrapClass}">
+        <button type="button" class="${triggerClass}" onclick="${toggleHandler}" aria-expanded="${isOpen}">
+          ${headerLeft}
+          <span class="${rightClass}">
+            ${chevronClass || `<span>${isOpen ? "▲" : "▼"}</span>`}
+          </span>
+        </button>
+        ${isOpen ? `
+          <div class="${bodyClass}">
+            <div class="zone-summary-strip">
+              <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
+            </div>
+            <div class="task-list">
+              ${tasksHtml}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    `;
   }
 
   function renderPreviewTaskItem(task) {
@@ -3947,7 +3964,7 @@
     if (st === "approved") {
       statusBadgeHtml = "";
     } else if (st === "pending") {
-      statusBadgeHtml = `<span class="stamp-badge pending">Do akceptacji rodzica • ${done.timeStr}</span>`;
+      statusBadgeHtml = `<span class="stamp-badge pending">Do akceptacji rodzica</span>`;
     } else if (st === "rejected") {
       statusBadgeHtml = `<span class="stamp-badge rejected">Odrzucone przez rodzica (0 pkt)</span>`;
     }
