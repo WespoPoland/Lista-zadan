@@ -4052,7 +4052,6 @@
           <div class="task-name">${escapeHtml(task.title)}</div>
           <div class="task-sub">
             <span class="${ptsBadgeClass}">${ptsDisplay}</span>
-            ${isOverdue && isClickable ? `<span style="color:${st === "improve" ? "var(--orange)" : "var(--warning)"}; font-weight:600;">Ze strefy: ${ZONE_LABELS[task.zone]}</span>` : ""}
             ${statusBadgeHtml}
             ${isBlocked ? `<span class="cooldown-msg">Odblokowanie za ${remainingCooldown} s</span>` : ""}
           </div>
