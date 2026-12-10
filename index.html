@@ -309,14 +309,16 @@
 
     /* Kompaktowy nagłówek w widoku dziecka */
     header {
-      background: #ffffff;
+      background: var(--bg);
       color: var(--text);
       padding: 8px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
-      border-bottom: 1.5px solid #d5e2ee;
+      border-bottom: none;
       width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
     }
 
     .header-compact {
@@ -425,11 +427,29 @@
     }
 
     .weekly-kieszonkowe-title {
+      font-family: inherit;
       font-weight: 800;
       font-size: 0.94rem;
       color: #1b436e;
       white-space: nowrap;
       flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      margin: -4px -6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .weekly-kieszonkowe-title:hover {
+      background: #eef6fd;
+    }
+    .weekly-kieszonkowe-title:active {
+      transform: scale(0.97);
+    }
+    .weekly-kieszonkowe-title.is-expanded {
+      background: #fef9c3;
+      color: #713f12;
     }
 
     .allowance-pill-progress {
@@ -447,12 +467,12 @@
       background:
         linear-gradient(
           90deg,
-          #c9ebd8 0%,
-          #c9ebd8 var(--fill-approved-pct),
-          #fde3c2 var(--fill-approved-pct),
-          #fde3c2 var(--fill-pending-end-pct),
-          #ffffff var(--fill-pending-end-pct),
-          #ffffff 100%
+          #78B38F 0%,
+          #78B38F var(--fill-approved-pct),
+          #9AD1B0 var(--fill-approved-pct),
+          #9AD1B0 var(--fill-pending-end-pct),
+          #EFF9F2 var(--fill-pending-end-pct),
+          #DDF3E5 100%
         );
       color: #1b436e;
       font-family: inherit;
@@ -468,9 +488,8 @@
     .allowance-pill-progress:hover {
       border-color: #8fb8df;
     }
-    .allowance-pill-progress.is-expanded {
-      border-color: #eab308;
-      box-shadow: 0 0 0 1.5px rgba(234, 179, 8, 0.35);
+    .allowance-pill-progress:active {
+      transform: scale(0.98);
     }
 
     main {
@@ -528,12 +547,12 @@
       background:
         linear-gradient(
           90deg,
-          #c9ebd8 0%,
-          #c9ebd8 var(--fill-approved-pct),
-          #fde3c2 var(--fill-approved-pct),
-          #fde3c2 var(--fill-pending-end-pct),
-          #ffffff var(--fill-pending-end-pct),
-          #ffffff 100%
+          #78B38F 0%,
+          #78B38F var(--fill-approved-pct),
+          #9AD1B0 var(--fill-approved-pct),
+          #9AD1B0 var(--fill-pending-end-pct),
+          #EFF9F2 var(--fill-pending-end-pct),
+          #DDF3E5 100%
         );
       border: 1.5px solid #bdd5ec;
       color: #1b436e;
@@ -558,9 +577,9 @@
 
     .zone-card {
       background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
       border: 1.5px solid var(--border);
     }
 
@@ -590,14 +609,42 @@
       align-items: center;
       gap: 8px;
       flex-wrap: nowrap;
+      width: 100%;
     }
     .zone-head-left {
       display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: flex-start;
+      gap: 8px;
       min-width: 0;
       flex: 1 1 auto;
-      width: 100%;
+    }
+    .zone-head-right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-left: auto;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #76879c;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .zone-arrow-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      min-width: 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .zone-arrow-slot.is-hidden {
+      visibility: hidden;
     }
     .zone-title-group {
       display: flex;
@@ -682,7 +729,6 @@
       width: 148px;
       height: 29px;
       padding: 0 10px 0 12px;
-      margin-left: auto;
       border-radius: 999px;
       background: #e9f7ef;
       border: 1.5px solid #b3dec4;
@@ -773,7 +819,7 @@
       background: #ffffff;
       border-style: dashed;
       border-color: var(--pistachio-border);
-      padding: 11px 13px;
+      padding: 13px 14px;
     }
 
     .check-btn {
@@ -974,19 +1020,6 @@
       color: #76879c;
       opacity: 0.95;
     }
-    .collapsed-right,
-    .upcoming-zone-right,
-    .upcoming-chevron {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #76879c;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     .collapsed-zone.open-preview {
       border-radius: 14px 14px 0 0;
     }
@@ -994,7 +1027,7 @@
     .upcoming-preview-body {
       background: #f8fafc;
       border-top: 1px solid #dce3ea;
-      padding: 10px 12px;
+      padding: 12px 15px 13px;
     }
     .preview-banner {
       font-size: 0.78rem;
@@ -2193,8 +2226,8 @@
         <div class="weekly-bar-row">
           <button type="button" id="ui-child-badge" class="user-pill-tag" onclick="goToLauncher()" title="Zmień profil">Filip</button>
           <div class="weekly-kieszonkowe-row">
-            <div class="weekly-kieszonkowe-title">Kasa</div>
-            <button type="button" id="ui-weekly-allowance-max" class="allowance-pill-progress" onclick="toggleWeeklyDiagBox()" title="Kliknij, aby rozwinąć lub zwinąć szczegóły wyliczeń" aria-expanded="false" aria-controls="ui-weekly-debug-diag">0,00 zł / 0,00 zł</button>
+            <button type="button" id="ui-weekly-kasa-title" class="weekly-kieszonkowe-title" onclick="toggleWeeklyDiagBox()" title="Kliknij, aby rozwinąć lub zwinąć szczegóły wyliczeń" aria-expanded="false" aria-controls="ui-weekly-debug-diag">Kasa</button>
+            <button type="button" id="ui-weekly-allowance-max" class="allowance-pill-progress" onclick="toggleStatsBadgeMode()" title="Kliknij, aby przełączyć: kwota / punkty / procenty">0,00 zł / 0,00 zł</button>
           </div>
         </div>
         <div id="ui-weekly-debug-diag" class="weekly-debug-diag"></div>
@@ -2210,7 +2243,7 @@
     <div class="gaming-card">
       <div class="gaming-top">
         <div class="gaming-title">Granie na komputerze</div>
-        <button type="button" class="gaming-result" id="gaming-mins-badge" onclick="toggleGamingBadgeMode()" title="Kliknij, aby przełączyć między minutami a punktami">0 min / 90 min</button>
+        <button type="button" class="gaming-result" id="gaming-mins-badge" onclick="toggleStatsBadgeMode()" title="Kliknij, aby przełączyć: minuty / punkty / procenty">0 min / 90 min</button>
       </div>
     </div>
 
@@ -2504,7 +2537,10 @@
     appId: "1:1024866689719:web:8ad10b1a3455fdf10de332"
   };
 
-  const UNDO_SECONDS = 4;
+  function getUndoSeconds() {
+    const val = Number(appConfig.cooldownSec);
+    return Number.isFinite(val) ? Math.max(0, val) : 20;
+  }
   const ZONE_ORDER = { morning: 1, afternoon: 2, evening: 3 };
   const ZONE_LABELS = {
     morning: "Rano",
@@ -2632,7 +2668,7 @@
   let historyLockedOrder = null;
   let draftUserGoals = null;
   let weeklyDiagExpanded = false;
-  let gamingBadgeShowPoints = false;
+  let statsBadgeMode = 0; // 0: kwota/minuty, 1: punkty, 2: procenty
   const pendingUndo = {};
 
   function getCooldownKey(uid = activeChildId) {
@@ -3302,7 +3338,7 @@
     expandedUpcomingZones.clear();
     expandedPassedZones.clear();
     weeklyDiagExpanded = false;
-    gamingBadgeShowPoints = false;
+    statsBadgeMode = 0;
     const badge = document.getElementById("ui-child-badge");
     if (badge) {
       badge.textContent = USER_LABELS[profileId] || profileId;
@@ -3313,15 +3349,15 @@
     recalculateWeekForUser(profileId);
   }
 
-  window.toggleGamingBadgeMode = () => {
-    gamingBadgeShowPoints = !gamingBadgeShowPoints;
+  window.toggleStatsBadgeMode = () => {
+    statsBadgeMode = (statsBadgeMode + 1) % 3;
     renderApp();
   };
 
   window.toggleWeeklyDiagBox = (forceState = null) => {
     weeklyDiagExpanded = typeof forceState === "boolean" ? forceState : !weeklyDiagExpanded;
     const box = document.getElementById("ui-weekly-debug-diag");
-    const trigger = document.getElementById("ui-weekly-allowance-max");
+    const trigger = document.getElementById("ui-weekly-kasa-title");
     if (box) box.classList.toggle("is-expanded", weeklyDiagExpanded);
     if (trigger) {
       trigger.classList.toggle("is-expanded", weeklyDiagExpanded);
@@ -3496,16 +3532,22 @@
     if (pendingUndo[taskId]) return;
     if (Date.now() < getCooldownUntil(uid)) return;
 
-    const cdMs = (Number(appConfig.cooldownSec) || 0) * 1000;
+    const undoSec = getUndoSeconds();
+    const cdMs = undoSec * 1000;
     setCooldownUntil(Date.now() + cdMs, uid);
+
+    if (undoSec <= 0) {
+      finalizeTaskLock(taskId, uid);
+      return;
+    }
 
     const timeoutId = setTimeout(() => {
       finalizeTaskLock(taskId, uid);
-    }, UNDO_SECONDS * 1000);
+    }, cdMs);
 
     pendingUndo[taskId] = {
       uid,
-      expiresAt: Date.now() + UNDO_SECONDS * 1000,
+      expiresAt: Date.now() + cdMs,
       timeoutId
     };
     renderApp();
@@ -3579,25 +3621,27 @@
     const halfPts = getHalfPoints(fullPts);
 
     let cls = "task-item preview-item";
-    let statusText = "Nie wykonano w czasie (0 pkt)";
+    let statusBadgeHtml = "";
     let badgeHtml = `<span class="pts-badge">0 / ${fullPts} pkt</span>`;
 
     if (st === "approved") {
       cls = "task-item locked";
-      statusText = `Zaliczone${done?.timeStr ? ` • ${done.timeStr}` : ""}`;
+      statusBadgeHtml = "";
       badgeHtml = `<span class="stamp-badge">+${fullPts} pkt</span>`;
     } else if (st === "pending") {
       cls = "task-item pending-approval";
-      statusText = `Do akceptacji rodzica${done?.timeStr ? ` • ${done.timeStr}` : ""}`;
+      statusBadgeHtml = `<span class="stamp-badge pending">Do akceptacji rodzica</span>`;
       badgeHtml = `<span class="stamp-badge pending">+${fullPts} pkt</span>`;
     } else if (st === "improve") {
       cls = "task-item needs-improve";
-      statusText = "Do poprawy";
+      statusBadgeHtml = `<span class="stamp-badge pending">Do poprawy</span>`;
       badgeHtml = `<span class="pts-badge improve-pts">${halfPts} / <strong>${fullPts} pkt</strong></span>`;
     } else if (st === "rejected") {
       cls = "task-item rejected-item";
-      statusText = "Odrzucone przez rodzica";
+      statusBadgeHtml = `<span class="stamp-badge rejected">Odrzucone przez rodzica</span>`;
       badgeHtml = `<span class="stamp-badge rejected">0 pkt</span>`;
+    } else {
+      statusBadgeHtml = `<span>Nie wykonano w czasie (0 pkt)</span>`;
     }
 
     return `
@@ -3607,7 +3651,7 @@
           <div class="task-name">${escapeHtml(task.title)}</div>
           <div class="task-sub">
             ${badgeHtml}
-            <span>${statusText}</span>
+            ${statusBadgeHtml}
           </div>
         </div>
       </div>
@@ -3625,30 +3669,20 @@
     return `<span class="zone-bonus-oval${extraCls}">Bonus: +${zoneBonusVal} pkt <span class="zone-bonus-check uncollected" title="Bonus niezdobyty">✓</span></span>`;
   }
 
-  function renderZoneHeaderLeft(zoneKey, bonusVals, dayBd, subText = "") {
+  function renderZoneHeader({ zoneKey, bonusVals, dayBd, subText = "", isOpen = false, hideArrow = false }) {
+    const arrowSymbol = isOpen ? "▲" : "▼";
     return `
       <span class="zone-head-left">
-        <div class="zone-title-group">
-          <div class="zone-title">${ZONE_LABELS[zoneKey]}</div>
-          ${subText ? `<div class="zone-open-sub">${subText}</div>` : ""}
-        </div>
+        <span class="zone-title-group">
+          <span class="zone-title">${ZONE_LABELS[zoneKey]}</span>
+          ${subText ? `<span class="zone-open-sub">${subText}</span>` : ""}
+        </span>
+      </span>
+      <span class="zone-head-right">
         ${buildZoneBonusOvalHtml(zoneKey, bonusVals, dayBd)}
+        <span class="zone-arrow-slot${hideArrow ? " is-hidden" : ""}" aria-hidden="true">${arrowSymbol}</span>
       </span>
     `;
-  }
-
-  function getZonePointsSummary(zTasks, completedMap) {
-    const zoneMaxTaskPts = zTasks.reduce((s, t) => s + (Number(t.points) || 0), 0);
-    const zoneEarnedTaskPts = zTasks.reduce((s, t) => {
-      const done = completedMap[t.id];
-      if (!done) return s;
-      const st = getEntryStatus(done);
-      const fullPts = getEntryFullPoints(done, t);
-      if (st === "approved" || st === "pending") return s + fullPts;
-      if (st === "improve") return s + getHalfPoints(fullPts);
-      return s;
-    }, 0);
-    return { zoneEarnedTaskPts, zoneMaxTaskPts };
   }
 
   function renderApp() {
@@ -3665,12 +3699,23 @@
     const weekApprovedPct = wGoal > 0 ? Math.min(100, (wb.approved / wGoal) * 100) : 0;
     const weekTotalPct = wGoal > 0 ? Math.min(100, (wb.total / wGoal) * 100) : 0;
 
+    const kasaTitleEl = document.getElementById("ui-weekly-kasa-title");
+    if (kasaTitleEl) {
+      kasaTitleEl.classList.toggle("is-expanded", weeklyDiagExpanded);
+      kasaTitleEl.setAttribute("aria-expanded", String(weeklyDiagExpanded));
+    }
+
     const allowanceEl = document.getElementById("ui-weekly-allowance-max");
-    allowanceEl.textContent = `${formatZl10Gr(earnedAllowance)} / ${formatZl10Gr(allowanceMax)}`;
+    const weekEarnedPct = wGoal > 0 ? Math.min(100, Math.round((wb.total / wGoal) * 100)) : 0;
+    let allowanceText = `${formatZl10Gr(earnedAllowance)} / ${formatZl10Gr(allowanceMax)}`;
+    if (statsBadgeMode === 1) {
+      allowanceText = `${wb.total} / ${wGoal} pkt`;
+    } else if (statsBadgeMode === 2) {
+      allowanceText = `${weekEarnedPct}%`;
+    }
+    allowanceEl.textContent = allowanceText;
     allowanceEl.style.setProperty("--fill-approved-pct", `${weekApprovedPct.toFixed(2)}%`);
     allowanceEl.style.setProperty("--fill-pending-end-pct", `${weekTotalPct.toFixed(2)}%`);
-    allowanceEl.classList.toggle("is-expanded", weeklyDiagExpanded);
-    allowanceEl.setAttribute("aria-expanded", String(weeklyDiagExpanded));
 
     const debugDiagEl = document.getElementById("ui-weekly-debug-diag");
     if (debugDiagEl) {
@@ -3703,9 +3748,13 @@
     const dayTotalPctBar = maxTodayPts > 0 ? Math.min(100, (dayBd.total / maxTodayPts) * 100) : 0;
 
     const badgeEl = document.getElementById("gaming-mins-badge");
-    const badgeText = gamingBadgeShowPoints
-      ? `${dayBd.total} / ${maxTodayPts} pkt`
-      : `${earnedGamingMins} min / ${maxGamingMins} min`;
+    const earnedPct = maxTodayPts > 0 ? Math.min(100, Math.round((dayBd.total / maxTodayPts) * 100)) : 0;
+    let badgeText = `${earnedGamingMins} min / ${maxGamingMins} min`;
+    if (statsBadgeMode === 1) {
+      badgeText = `${dayBd.total} / ${maxTodayPts} pkt`;
+    } else if (statsBadgeMode === 2) {
+      badgeText = `${earnedPct}%`;
+    }
     badgeEl.textContent = badgeText;
     badgeEl.style.setProperty("--fill-approved-pct", `${dayApprovedPct.toFixed(2)}%`);
     badgeEl.style.setProperty("--fill-pending-end-pct", `${dayTotalPctBar.toFixed(2)}%`);
@@ -3715,8 +3764,22 @@
     let html = "";
 
     // 1. Zakończone pory dnia
+    const passedSched = getActiveSchedule(now);
     status.passed.forEach(zKey => {
       const zTasks = todaysTasks.filter(t => t.zone === zKey);
+      const passedOpenTime =
+        zKey === "morning"
+          ? passedSched.morningStart
+          : zKey === "afternoon"
+          ? passedSched.morningEnd
+          : passedSched.afternoonEnd;
+      const passedCloseTime =
+        zKey === "morning"
+          ? passedSched.morningEnd
+          : zKey === "afternoon"
+          ? passedSched.afternoonEnd
+          : passedSched.eveningEnd;
+
       html += renderCollapsedOrUpcomingZone({
         mode: "passed",
         zKey,
@@ -3724,15 +3787,21 @@
         completedMap,
         bVals,
         dayBd,
-        isOpen: expandedPassedZones.has(zKey)
+        isOpen: expandedPassedZones.has(zKey),
+        openTime: `${passedOpenTime} - ${passedCloseTime}`
       });
     });
 
     // 2. Otwarta pora dnia
     if (status.active) {
       const activeTasks = todaysTasks.filter(t => t.zone === status.active);
-      const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(activeTasks, completedMap);
-
+      const activeSched = getActiveSchedule(now);
+      const activeStartLabel =
+        status.active === "morning"
+          ? activeSched.morningStart
+          : status.active === "afternoon"
+          ? activeSched.morningEnd
+          : activeSched.afternoonEnd;
       const endLabel = status.currentEnd;
       const visibleActiveTasks = activeTasks.filter(t => getEntryStatus(completedMap[t.id]) !== "improve");
 
@@ -3751,11 +3820,15 @@
         <div class="zone-card active-zone">
           <div class="zone-header-wrap">
             <div class="zone-header-top">
-              ${renderZoneHeaderLeft(status.active, bVals, dayBd, `${status.active === "morning" ? "7:00" : status.active === "afternoon" ? "12:00" : "20:00"} - ${endLabel}`)}
+              ${renderZoneHeader({
+                zoneKey: status.active,
+                bonusVals: bVals,
+                dayBd,
+                subText: `${activeStartLabel} - ${endLabel}`,
+                isOpen: true,
+                hideArrow: true
+              })}
             </div>
-          </div>
-          <div class="zone-summary-strip">
-            <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
           </div>
           <div class="task-list">
             ${orderedActiveTasks.length
@@ -3880,18 +3953,19 @@
     const triggerClass = isPassed
       ? `collapsed-zone ${isOpen ? "open-preview" : ""}`
       : "upcoming-zone-trigger";
-    const rightClass = isPassed ? "collapsed-right" : "upcoming-zone-right";
-    const chevronClass = isPassed ? "" : `<span class="upcoming-chevron">${isOpen ? "▲" : "▼"}</span>`;
     const bodyClass = isPassed ? "collapsed-preview-body" : "upcoming-preview-body";
     const toggleHandler = isPassed
       ? `togglePassedZonePreview('${zKey}')`
       : `toggleUpcomingZone('${zKey}')`;
 
-    const headerLeft = isPassed
-      ? renderZoneHeaderLeft(zKey, bVals, dayBd)
-      : renderZoneHeaderLeft(zKey, bVals, dayBd, openTime);
-
-    const { zoneEarnedTaskPts, zoneMaxTaskPts } = getZonePointsSummary(zTasks, completedMap);
+    const headerHtml = renderZoneHeader({
+      zoneKey: zKey,
+      bonusVals: bVals,
+      dayBd,
+      subText: openTime,
+      isOpen,
+      hideArrow: false
+    });
 
     const tasksHtml = zTasks.length
       ? zTasks
@@ -3902,16 +3976,10 @@
     return `
       <div class="${wrapClass}">
         <button type="button" class="${triggerClass}" onclick="${toggleHandler}" aria-expanded="${isOpen}">
-          ${headerLeft}
-          <span class="${rightClass}">
-            ${chevronClass || `<span>${isOpen ? "▲" : "▼"}</span>`}
-          </span>
+          ${headerHtml}
         </button>
         ${isOpen ? `
           <div class="${bodyClass}">
-            <div class="zone-summary-strip">
-              <span>Zebrano w strefie: <strong>${zoneEarnedTaskPts} / ${zoneMaxTaskPts} pkt</strong></span>
-            </div>
             <div class="task-list">
               ${tasksHtml}
             </div>
