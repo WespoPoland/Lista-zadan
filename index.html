@@ -398,6 +398,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      vertical-align: middle;
     }
     .weekly-prev-table th:nth-child(1),
     .weekly-prev-table td.col-week {
@@ -407,8 +408,14 @@
     }
     .weekly-prev-table th:nth-child(2),
     .weekly-prev-table td.col-date {
-      width: 30%;
+      width: 26%;
       text-align: left;
+    }
+    .weekly-prev-table td.col-date {
+      white-space: normal;
+      line-height: 1.15;
+      overflow: visible;
+      text-overflow: clip;
     }
     .weekly-prev-table th:nth-child(3),
     .weekly-prev-table td.col-zl {
@@ -418,13 +425,13 @@
     }
     .weekly-prev-table th:nth-child(4),
     .weekly-prev-table td.col-pct {
-      width: 20%;
+      width: 16%;
       font-weight: 700;
       text-align: right;
     }
     .weekly-prev-table th:nth-child(5),
     .weekly-prev-table td.col-pts {
-      width: 20%;
+      width: 28%;
       font-weight: 700;
       text-align: right;
     }
@@ -2705,100 +2712,6 @@
   let draftUserGoals = null;
   let weeklyDiagExpanded = false;
   let previousWeeksCache = { uid: "", weekStr: "", rows: [], loading: false };
-
-  function formatDateDMMRRRR(d) {
-    const day = String(d.getDate());
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = String(d.getFullYear());
-    return `${day}.${month}.${year}`;
-  }
-
-  function getIsoWeekNumber(d = new Date()) {
-    const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    const dayNum = date.getUTCDay() || 7;
-    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-    return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-  }
-
-  async function loadPreviousWeeksHistory(uid, maxWeeks = 12) {
-    if (!uid || uid === "rodzice") return;
-    const weekStr = getWeekKey(new Date());
-    if (previousWeeksCache.loading) return;
-    if (previousWeeksCache.uid === uid && previousWeeksCache.weekStr === weekStr && previousWeeksCache.rows.length > 0) {
-      return;
-    }
-
-    previousWeeksCache = { uid, weekStr, rows: [], loading: true };
-    if (currentView === "child") renderApp();
-
-    const curWeekDates = getWeekDates(new Date());
-    const curMonday = curWeekDates[0];
-    const allowanceMax = getUserWeeklyAllowance(uid);
-    const rows = [];
-
-    for (let w = 1; w <= maxWeeks; w++) {
-      const monday = new Date(curMonday);
-      monday.setDate(curMonday.getDate() - w * 7);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
-
-      const weekDates = getWeekDates(monday);
-      let sumApproved = 0;
-      let sumPending = 0;
-      let hasAnyRecord = false;
-
-      if (useCloud) {
-        const snaps = await Promise.all(
-          weekDates.map(async (d) => {
-            const snap = await getDoc(doc(db, "plan_dnia", getDayDocId(uid, getTodayKey(d))));
-            return { d, dayObj: snap.exists() ? snap.data() : null };
-          })
-        );
-        snaps.forEach(({ d, dayObj }) => {
-          if (!dayObj) return;
-          if (dayObj.completed && Object.keys(dayObj.completed).length > 0) hasAnyRecord = true;
-          const bd = getDayPointsBreakdown(dayObj, d, uid);
-          sumApproved += bd.approved;
-          sumPending += bd.pending;
-        });
-      } else {
-        weekDates.forEach((d) => {
-          const raw = safeGetStorage("adhd_" + getDayDocId(uid, getTodayKey(d)));
-          if (!raw) return;
-          const dayObj = JSON.parse(raw);
-          if (dayObj.completed && Object.keys(dayObj.completed).length > 0) hasAnyRecord = true;
-          const bd = getDayPointsBreakdown(dayObj, d, uid);
-          sumApproved += bd.approved;
-          sumPending += bd.pending;
-        });
-      }
-
-      const totalPts = Math.max(0, sumApproved) + Math.max(0, sumPending);
-      if (!hasAnyRecord && totalPts === 0) continue;
-
-      const wGoal = getCalculatedWeeklyGoal(monday, uid);
-      const ratio = wGoal > 0 ? Math.min(1, totalPts / wGoal) : 0;
-      const earnedZl = roundTo10Gr(allowanceMax * ratio);
-      const pctStr = wGoal > 0 ? `${((totalPts / wGoal) * 100).toFixed(1).replace(".", ",")} %` : "0,0 %";
-      const weekNo = getIsoWeekNumber(monday);
-      const dateRange = `${formatDateDMMRRRR(monday)} - ${formatDateDMMRRRR(sunday)}`;
-
-      rows.push({
-        weekNo,
-        dateRange,
-        zlStr: formatZl10Gr(earnedZl),
-        pctStr,
-        ptsStr: `${totalPts}/${wGoal} pkt`
-      });
-    }
-
-    // Odwrotna kolejność: na dole największy / najnowszy tydzień
-    rows.reverse();
-
-    previousWeeksCache = { uid, weekStr, rows, loading: false };
-    if (currentView === "child") renderApp();
-  }
   let gamingBadgeShowPoints = false;
   const pendingUndo = {};
 
@@ -3482,6 +3395,103 @@
     loadPreviousWeeksHistory(profileId);
   }
 
+  function formatDateDMMRRRR(d) {
+    const day = String(d.getDate());
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = String(d.getFullYear());
+    return `${day}.${month}.${year}`;
+  }
+
+  function getIsoWeekNumber(d = new Date()) {
+    const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = date.getUTCDay() || 7;
+    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+    return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+  }
+
+  async function loadPreviousWeeksHistory(uid, maxWeeks = 12) {
+    if (!uid || uid === "rodzice") return;
+    const weekStr = getWeekKey(new Date());
+    if (previousWeeksCache.loading) return;
+    if (previousWeeksCache.uid === uid && previousWeeksCache.weekStr === weekStr && previousWeeksCache.rows.length > 0) {
+      return;
+    }
+
+    previousWeeksCache = { uid, weekStr, rows: [], loading: true };
+    if (currentView === "child") renderApp();
+
+    const curWeekDates = getWeekDates(new Date());
+    const curMonday = curWeekDates[0];
+    const allowanceMax = getUserWeeklyAllowance(uid);
+    const rows = [];
+
+    for (let w = 1; w <= maxWeeks; w++) {
+      const monday = new Date(curMonday);
+      monday.setDate(curMonday.getDate() - w * 7);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const weekDates = getWeekDates(monday);
+      let sumApproved = 0;
+      let sumPending = 0;
+      let hasAnyRecord = false;
+
+      if (useCloud) {
+        const snaps = await Promise.all(
+          weekDates.map(async (d) => {
+            const dKey = getTodayKey(d);
+            const snap = await getDoc(doc(db, "plan_dnia", getDayDocId(uid, dKey)));
+            return { d, dayObj: snap.exists() ? snap.data() : null };
+          })
+        );
+        snaps.forEach(({ d, dayObj }) => {
+          if (!dayObj) return;
+          if (dayObj.completed && Object.keys(dayObj.completed).length > 0) hasAnyRecord = true;
+          const bd = getDayPointsBreakdown(dayObj, d, uid);
+          sumApproved += bd.approved;
+          sumPending += bd.pending;
+        });
+      } else {
+        weekDates.forEach((d) => {
+          const dKey = getTodayKey(d);
+          const raw = safeGetStorage("adhd_" + getDayDocId(uid, dKey));
+          if (!raw) return;
+          const dayObj = JSON.parse(raw);
+          if (dayObj.completed && Object.keys(dayObj.completed).length > 0) hasAnyRecord = true;
+          const bd = getDayPointsBreakdown(dayObj, d, uid);
+          sumApproved += bd.approved;
+          sumPending += bd.pending;
+        });
+      }
+
+      const totalPts = Math.max(0, sumApproved) + Math.max(0, sumPending);
+      if (!hasAnyRecord && totalPts === 0) continue;
+
+      const wGoal = getCalculatedWeeklyGoal(monday, uid);
+      const ratio = wGoal > 0 ? Math.min(1, totalPts / wGoal) : 0;
+      const earnedZl = roundTo10Gr(allowanceMax * ratio);
+      const pctStr = wGoal > 0 ? `${((totalPts / wGoal) * 100).toFixed(1).replace(".", ",")} %` : "0,0 %";
+      const weekNo = getIsoWeekNumber(monday);
+      const dateStart = formatDateDMMRRRR(monday);
+      const dateEnd = formatDateDMMRRRR(sunday);
+
+      rows.push({
+        weekNo,
+        dateStart,
+        dateEnd,
+        zlStr: formatZl10Gr(earnedZl),
+        pctStr,
+        ptsStr: `${totalPts}/${wGoal} pkt`
+      });
+    }
+
+    rows.reverse();
+
+    previousWeeksCache = { uid, weekStr, rows, loading: false };
+    if (currentView === "child") renderApp();
+  }
+
   window.toggleGamingBadgeMode = () => {
     gamingBadgeShowPoints = !gamingBadgeShowPoints;
     renderApp();
@@ -3828,7 +3838,7 @@
         const bodyRows = previousWeeksCache.rows.map(r =>
           `<tr>` +
           `<td class="col-week">${escapeHtml(String(r.weekNo))}</td>` +
-          `<td class="col-date">${escapeHtml(r.dateRange)}</td>` +
+          `<td class="col-date">${escapeHtml(r.dateStart)}<br>${escapeHtml(r.dateEnd)}</td>` +
           `<td class="col-zl">${escapeHtml(r.zlStr)}</td>` +
           `<td class="col-pct">${escapeHtml(r.pctStr)}</td>` +
           `<td class="col-pts">${escapeHtml(r.ptsStr)}</td>` +
@@ -3840,10 +3850,10 @@
           `<table class="weekly-prev-table">` +
           `<colgroup>` +
           `<col style="width:10%">` +
-          `<col style="width:30%">` +
+          `<col style="width:26%">` +
           `<col style="width:20%">` +
-          `<col style="width:20%">` +
-          `<col style="width:20%">` +
+          `<col style="width:16%">` +
+          `<col style="width:28%">` +
           `</colgroup>` +
           `<thead><tr><th>week</th><th>Data</th><th>zł</th><th>procenty</th><th>punkty</th></tr></thead>` +
           `<tbody>${bodyRows}</tbody>` +
