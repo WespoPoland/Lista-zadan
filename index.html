@@ -418,6 +418,18 @@
     .weekly-calc-table td:last-child {
       width: 66%;
     }
+    .weekly-calc-table.weekly-daily-breakdown-table td {
+      width: auto;
+      vertical-align: middle;
+    }
+    .weekly-calc-table.weekly-daily-breakdown-table th:not(:first-child),
+    .weekly-calc-table.weekly-daily-breakdown-table td:not(:first-child) {
+      text-align: center;
+    }
+    .weekly-daily-breakdown-table .daily-breakdown-total td {
+      border-top: 1px solid rgba(202, 138, 4, 0.55);
+      font-weight: 800;
+    }
     .weekly-prev-weeks-block {
       margin-top: 7px;
       padding-top: 6px;
@@ -3092,7 +3104,18 @@
       pending,
       total: approved + pending,
       zoneBonusState,
-      dayBonusState
+      dayBonusState,
+      pointDetails: {
+        tasks: { approved: approvedTaskPts, pending: pendingTaskPts },
+        zones: Object.fromEntries(zoneKeys.map(zone => {
+          const points = bonusVals.byZone[zone]?.bonusPts || 0;
+          return [zone, {
+            approved: zoneBonusState[zone] === "approved" ? points : 0,
+            pending: zoneBonusState[zone] === "pending" ? points : 0
+          }];
+        })),
+        day: { approved: approvedDayBonus, pending: pendingDayBonus }
+      }
     };
   }
 
@@ -3909,6 +3932,24 @@
       const dayBdDiag = getDayPointsBreakdown(todayData, now, uid);
       const rawZl = allowanceMax * weekRatio;
 
+      // Diagnostic display only: the values are taken from the existing daily calculation.
+      const detail = dayBdDiag.pointDetails;
+      const dailyRows = [
+        ["Zadania", detail.tasks],
+        ["Bonus poranny", detail.zones.morning],
+        ["Bonus popołudniowy", detail.zones.afternoon],
+        ["Bonus wieczorny", detail.zones.evening],
+        ["Bonus dnia", detail.day]
+      ].map(([label, points]) =>
+        `<tr><td>${label}</td><td>${points.approved} pkt</td><td>${points.pending} pkt</td></tr>`
+      ).join("");
+      const dailyBreakdownHtml =
+        `<div class="weekly-prev-weeks-block"><div class="weekly-prev-weeks-title">Dzisiejsze punkty</div>` +
+        `<table class="weekly-calc-table weekly-daily-breakdown-table">` +
+        `<colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>` +
+        `<thead><tr><th scope="col">Źródło</th><th scope="col">Zatwierdzone</th><th scope="col">Oczekujące</th></tr></thead>` +
+        `<tbody>${dailyRows}<tr class="daily-breakdown-total"><td>Razem</td><td>${dayBdDiag.approved} pkt</td><td>${dayBdDiag.pending} pkt</td></tr></tbody></table></div>`;
+
       let prevWeeksHtml = "";
       if (previousWeeksCache.uid === uid && previousWeeksCache.loading) {
         prevWeeksHtml = `<div class="weekly-prev-weeks-block"><div class="weekly-prev-weeks-title">Poprzednie tygodnie:</div><div>Wczytywanie historii...</div></div>`;
@@ -3951,6 +3992,7 @@
         `<tr><td>Dzisiaj w bazie dnia</td><td><strong>${dayBdDiag.total} pkt</strong> (zatw. ${dayBdDiag.approved} + oczek. ${dayBdDiag.pending})</td></tr>` +
         `</tbody>` +
         `</table>` +
+        dailyBreakdownHtml +
         prevWeeksHtml;
     }
 
