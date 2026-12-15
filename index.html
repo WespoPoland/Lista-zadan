@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Mój Plan Dnia</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233b6ea5'/%3E%3Cpath d='M28 52 L43 67 L73 35' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -2734,26 +2735,6 @@
     }
   } catch {}
 
-  try {
-    const manifest = {
-      name: "Mój Plan Dnia",
-      short_name: "Plan Dnia",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#f3f6f8",
-      theme_color: "#dbe6f2",
-      icons: [{
-        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%233b6ea5'/%3E%3Cpath d='M52 100 L82 130 L142 66' stroke='white' stroke-width='18' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-        sizes: "192x192",
-        type: "image/svg+xml"
-      }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-    const manifestLink = document.createElement("link");
-    manifestLink.rel = "manifest";
-    manifestLink.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(manifestLink);
-  } catch {}
 
   function getTodayKey(d = new Date()) {
     const y = d.getFullYear();
@@ -5074,7 +5055,121 @@
     }).join("");
   }
 
+  // Keep the entire write operation (including weekly points) protected.
+  let pwaWrites = 0;
+  let pwaWriteFailed = false;
+  function trackPwaWrite(fn) {
+    return async function(...args) {
+      pwaWrites++;
+      try { return await fn.apply(this, args); }
+      catch (error) { pwaWriteFailed = true; throw error; }
+      finally { pwaWrites--; }
+    };
+  }
+  for (const name of ["addTask", "toggleTaskApproval", "moveTask", "updateTaskPoints", "deleteTask", "saveRules", "reviewHistoryTask", "resetHistoryDay", "handleDesktopPinTitleDblClick"]) {
+    if (typeof window[name] === "function") window[name] = trackPwaWrite(window[name]);
+  }
+  initStorage = trackPwaWrite(initStorage);
+  persistConfig = trackPwaWrite(persistConfig);
+  recalculateWeekForUser = trackPwaWrite(recalculateWeekForUser);
+  saveDayAndApplyWeekDelta = trackPwaWrite(saveDayAndApplyWeekDelta);
+  finalizeTaskLock = trackPwaWrite(finalizeTaskLock);
+  window.pwaCanReload = () => pwaWrites === 0 && !pwaWriteFailed && Object.keys(pendingUndo).length === 0;
+  window.pwaReloadBlockReason = () => pwaWriteFailed
+    ? "Wykryto nieudany zapis. Sprawdź stan zadań przed ręcznym odświeżeniem."
+    : "Poczekaj na zapis zadań i spróbuj ponownie.";
+
   initStorage();
+</script>
+<aside id="pwa-update-banner" hidden aria-live="polite" style="position:fixed;bottom:12px;left:12px;right:12px;max-width:460px;margin:auto;padding:14px;border:1px solid #b8d2ea;border-radius:14px;background:#e3effa;color:#184e78;box-shadow:0 4px 18px #1e293b22;z-index:10000;font:inherit;">
+  <strong>Dostępna aktualizacja</strong>
+  <div id="pwa-update-message" style="margin:5px 0 12px;">Nowa wersja Mojego Planu Dnia jest gotowa.</div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+    <button id="pwa-update-later" type="button" style="padding:8px 12px;border:1px solid #b8d2ea;background:white;color:#2d5f94;border-radius:8px;">Później</button>
+    <button id="pwa-update-now" type="button" style="padding:8px 12px;border:0;background:#2d5f94;color:white;border-radius:8px;">Zaktualizuj</button>
+  </div>
+</aside>
+<script>
+(() => {
+  // Snapshot before the module initializes, so only published markup/code counts.
+  const signature = doc => [doc.head, doc.body].map(node =>
+    Array.from(node.children, el => el.outerHTML).join("\n")).join("\n");
+  const original = signature(document);
+  const scope = new URL("./", location.href);
+  const canonical = new URL("index.html", scope);
+  let registration, busy = false, reloadRequested = false, hadController = !!navigator.serviceWorker?.controller;
+  const banner = document.getElementById("pwa-update-banner");
+  const message = document.getElementById("pwa-update-message");
+  const button = document.getElementById("pwa-update-now");
+  function show() { banner.hidden = false; }
+  function notify(text) { message.textContent = text; show(); }
+  function safeToReload() { return typeof window.pwaCanReload === "function" && window.pwaCanReload(); }
+  function reload() {
+    if (!safeToReload()) {
+      reloadRequested = false; button.disabled = false;
+      notify(window.pwaReloadBlockReason?.() || "Poczekaj na zapis zadań i spróbuj ponownie.");
+      return;
+    }
+    location.reload();
+  }
+  async function check() {
+    if (busy || document.hidden || !navigator.onLine) return;
+    busy = true;
+    try {
+      if (registration) {
+        try { await registration.update(); } catch {}
+        if (registration.waiting && navigator.serviceWorker.controller) show();
+      }
+      const response = await fetch(canonical, { cache: "no-store" });
+      if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
+        const html = await response.text();
+        const next = new DOMParser().parseFromString(html, "text/html");
+        if (signature(next) !== original) show();
+      }
+    } catch { /* Offline: do not interrupt the app. */ }
+    finally { busy = false; }
+  }
+  document.getElementById("pwa-update-later").onclick = () => { banner.hidden = true; };
+  button.onclick = () => {
+    if (!navigator.onLine) { notify("Połącz się z internetem, aby zaktualizować aplikację."); return; }
+    if (!safeToReload()) { notify(window.pwaReloadBlockReason?.() || "Poczekaj na zapis zadań i spróbuj ponownie."); return; }
+    if (!confirm("Aktualizacja odświeży aplikację. Zapisz najpierw ewentualne zmiany w formularzach. Kontynuować?")) return;
+    if (registration?.waiting) {
+      reloadRequested = true; button.disabled = true;
+      registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      setTimeout(() => {
+        if (reloadRequested) {
+          reloadRequested = false; button.disabled = false;
+          notify("Aktualizacja trwa dłużej. Spróbuj ponownie.");
+        }
+      }, 10000);
+    } else reload();
+  };
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) {
+        if (reloadRequested) { reloadRequested = false; reload(); }
+        else show(); // Other tabs never reload automatically.
+      }
+      hadController = true;
+    });
+    navigator.serviceWorker.register(new URL("sw.js", scope), { updateViaCache: "none" })
+      .then(reg => {
+        registration = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) show();
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          worker?.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) show();
+          });
+        });
+      }).catch(() => {});
+  }
+  addEventListener("load", check);
+  addEventListener("online", check);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  setInterval(check, 5 * 60 * 1000);
+})();
 </script>
 </body>
 </html>
