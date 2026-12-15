@@ -2639,6 +2639,9 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+  // Wait for the one-time PWA startup check before starting app logic.
+  await window.pwaStartupReady;
+
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDf3Kpaixle_dXd1KSVKe3Hi7lYpm88_FI",
     authDomain: "plan-dnia-ee21c.firebaseapp.com",
@@ -5254,12 +5257,10 @@
   initStorage();
 </script>
 <!-- PWA UPDATE MECHANISM — preserve this block in future versions. -->
-<aside id="pwa-update-banner" hidden aria-live="polite" style="position:fixed;bottom:12px;left:12px;right:12px;max-width:460px;margin:auto;padding:14px;border:1px solid #b8d2ea;border-radius:14px;background:#e3effa;color:#184e78;box-shadow:0 4px 18px #1e293b22;z-index:10000;font:inherit;">
-  <strong>Dostępna aktualizacja</strong>
-  <div id="pwa-update-message" style="margin:5px 0 12px;">Nowa wersja Mojego Planu Dnia jest gotowa.</div>
-  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-    <button id="pwa-update-later" type="button" style="padding:8px 12px;border:1px solid #b8d2ea;background:white;color:#2d5f94;border-radius:8px;">Później</button>
-    <button id="pwa-update-now" type="button" style="padding:8px 12px;border:0;background:#2d5f94;color:white;border-radius:8px;">Zaktualizuj</button>
+<aside id="pwa-update-banner" hidden role="status" aria-live="polite" style="position:fixed;inset:0;z-index:10000;background:#eef3f8e8;align-content:center;justify-items:center;text-align:center;padding:24px;color:#184e78;font:inherit;">
+  <div style="width:min(100%,360px);padding:24px;border:1px solid #b8d2ea;border-radius:16px;background:#fff;box-shadow:0 4px 18px #1e293b22;">
+    <strong style="font-size:1.15rem;">Trwa aktualizacja…</strong>
+    <div style="margin-top:8px;color:#5b6d82;">Za chwilę uruchomi się nowa wersja.</div>
   </div>
 </aside>
 <script>
@@ -5283,80 +5284,121 @@
       versionLabel.textContent = "Wersja: data niedostępna";
     }
   }
+  // One check per document startup, before Firebase initialization or profile interaction.
   const scope = new URL("./", location.href);
   const canonical = new URL("index.html", scope);
-  let registration, busy = false, reloadRequested = false, hadController = !!navigator.serviceWorker?.controller;
   const banner = document.getElementById("pwa-update-banner");
-  const message = document.getElementById("pwa-update-message");
-  const button = document.getElementById("pwa-update-now");
-  function show() { banner.hidden = false; }
-  function notify(text) { message.textContent = text; show(); }
-  function safeToReload() { return typeof window.pwaCanReload === "function" && window.pwaCanReload(); }
-  function reload() {
-    if (!safeToReload()) {
-      reloadRequested = false; button.disabled = false;
-      notify(window.pwaReloadBlockReason?.() || "Poczekaj na zapis zadań i spróbuj ponownie.");
-      return;
-    }
-    location.reload();
-  }
-  async function check() {
-    if (busy || document.hidden || !navigator.onLine) return;
-    busy = true;
-    try {
-      if (registration) {
-        try { await registration.update(); } catch {}
-        if (registration.waiting && navigator.serviceWorker.controller) show();
-      }
-      const response = await fetch(canonical, { cache: "no-store" });
-      if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
-        const html = await response.text();
-        const next = new DOMParser().parseFromString(html, "text/html");
-        if (signature(next) !== original) show();
-      }
-    } catch { /* Offline: do not interrupt the app. */ }
-    finally { busy = false; }
-  }
-  document.getElementById("pwa-update-later").onclick = () => { banner.hidden = true; };
-  button.onclick = () => {
-    if (!navigator.onLine) { notify("Połącz się z internetem, aby zaktualizować aplikację."); return; }
-    if (!safeToReload()) { notify(window.pwaReloadBlockReason?.() || "Poczekaj na zapis zadań i spróbuj ponownie."); return; }
-    if (!confirm("Aktualizacja odświeży aplikację. Zapisz najpierw ewentualne zmiany w formularzach. Kontynuować?")) return;
-    if (registration?.waiting) {
-      reloadRequested = true; button.disabled = true;
-      registration.waiting.postMessage({ type: "SKIP_WAITING" });
-      setTimeout(() => {
-        if (reloadRequested) {
-          reloadRequested = false; button.disabled = false;
-          notify("Aktualizacja trwa dłużej. Spróbuj ponownie.");
-        }
-      }, 10000);
-    } else reload();
+  const blocked = Array.from(document.body.children).filter(el =>
+    el !== banner && !["SCRIPT", "STYLE"].includes(el.tagName) && !el.inert);
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const bounded = (promise, ms, fallback = null) => Promise.race([
+    promise.catch(() => fallback), sleep(ms).then(() => fallback)
+  ]);
+  const fingerprint = value => {
+    let h = 2166136261;
+    for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16);
   };
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController) {
-        if (reloadRequested) { reloadRequested = false; reload(); }
-        else show(); // Other tabs never reload automatically.
-      }
-      hadController = true;
-    });
-    navigator.serviceWorker.register(new URL("sw.js", scope), { updateViaCache: "none" })
-      .then(reg => {
-        registration = reg;
-        if (reg.waiting && navigator.serviceWorker.controller) show();
-        reg.addEventListener("updatefound", () => {
-          const worker = reg.installing;
-          worker?.addEventListener("statechange", () => {
-            if (worker.state === "installed" && navigator.serviceWorker.controller) show();
-          });
-        });
-      }).catch(() => {});
+  const retryKey = "mpd-startup-update:" + scope.pathname;
+  function recentAttempt(target) {
+    try {
+      const prev = JSON.parse(sessionStorage.getItem(retryKey) || "null");
+      return prev?.target === target && Date.now() - prev.time < 60000;
+    } catch { return false; }
   }
-  addEventListener("load", check);
-  addEventListener("online", check);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
-  setInterval(check, 5 * 60 * 1000);
+  function markAttempt(target) {
+    try { sessionStorage.setItem(retryKey, JSON.stringify({ target, time: Date.now() })); } catch {}
+  }
+  async function checkHtml() {
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 4000);
+    try {
+      const response = await fetch(canonical, { cache: "no-store", signal: abort.signal });
+      if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
+      const next = new DOMParser().parseFromString(await response.text(), "text/html");
+      // Do not reload to a hosting error or unrelated document.
+      if (!next.getElementById("view-launcher") || !next.getElementById("launcher-file-version")) return null;
+      return signature(next);
+    } catch { return null; }
+    finally { clearTimeout(timeout); }
+  }
+  async function checkWorker() {
+    if (!("serviceWorker" in navigator)) return null;
+    const sw = navigator.serviceWorker;
+    const hadController = !!sw.controller;
+    const reg = await sw.register(new URL("sw.js", scope), { updateViaCache: "none" });
+    if (!hadController) return null; // First installation is not an update.
+    if (!reg.waiting && !reg.installing) await reg.update().catch(() => {});
+    const worker = reg.installing;
+    if (worker && worker.state !== "installed" && worker.state !== "redundant") {
+      await new Promise(resolve => {
+        function changed() {
+          if (["installed", "activated", "redundant"].includes(worker.state)) {
+            worker.removeEventListener("statechange", changed);
+            resolve();
+          }
+        }
+        worker.addEventListener("statechange", changed);
+        changed();
+      });
+    }
+    return reg.waiting || null;
+  }
+  async function activateWorker(worker) {
+    const sw = navigator.serviceWorker;
+    const previous = sw.controller;
+    if (worker.state === "activated") return true;
+    return new Promise(resolve => {
+      let timer;
+      function finish(result) {
+        clearTimeout(timer);
+        sw.removeEventListener("controllerchange", changed);
+        resolve(result);
+      }
+      function changed() {
+        if (sw.controller && sw.controller !== previous) finish(true);
+      }
+      sw.addEventListener("controllerchange", changed);
+      timer = setTimeout(() => finish(false), 6000);
+      try { worker.postMessage({ type: "SKIP_WAITING" }); }
+      catch { finish(false); }
+    });
+  }
+  async function startup() {
+    if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
+    blocked.forEach(el => { el.inert = true; });
+    let reloading = false;
+    try {
+      const [next, worker] = await Promise.all([
+        bounded(checkHtml(), 4500),
+        bounded(checkWorker(), 4500)
+      ]);
+      const htmlChanged = next !== null && next !== original;
+      if (!htmlChanged && !worker) return;
+      const target = fingerprint(next ?? original) + (worker ? ":sw" : ":html");
+      if (recentAttempt(target)) return;
+      banner.hidden = false;
+      const shownAt = Date.now();
+      if (worker && !(await activateWorker(worker))) return;
+      // Give the user a brief readable status before navigating.
+      await sleep(Math.max(0, 500 - (Date.now() - shownAt)));
+      if (!navigator.onLine) return;
+      markAttempt(target);
+      reloading = true;
+      location.reload();
+      // Keep startup paused while the browser replaces this document.
+      // If navigation does not happen, release the app instead of locking it forever.
+      await sleep(4000);
+      reloading = false;
+    } catch { reloading = false; }
+    finally {
+      if (!reloading) {
+        banner.hidden = true;
+        blocked.forEach(el => { el.inert = false; });
+      }
+    }
+  }
+  window.pwaStartupReady = startup();
 })();
 </script>
 <!-- End PWA UPDATE MECHANISM. -->
