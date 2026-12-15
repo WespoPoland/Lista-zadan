@@ -2300,6 +2300,7 @@
         <span class="strip-arrow">▶</span>
       </button>
     </div>
+    <div id="launcher-file-version" style="text-align:center; font-size:0.76rem; color:var(--muted); line-height:1.35; padding:2px 0 0;" title="Data ostatniej modyfikacji pliku lub jego publikacji">Wersja: sprawdzanie daty…</div>
   </div>
 
   <div id="launcher-pin-box" class="inline-pin-card" style="display:none;">
@@ -5225,6 +5226,21 @@
   const signature = doc => [doc.head, doc.body].map(node =>
     Array.from(node.children, el => el.outerHTML).join("\n")).join("\n");
   const original = signature(document);
+  // PWA VERSION DATE: the loaded document's own modification time; never use the time of opening.
+  const versionLabel = document.getElementById("launcher-file-version");
+  if (versionLabel) {
+    const parts = /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/.exec(document.lastModified);
+    const date = parts ? new Date(+parts[3], +parts[1] - 1, +parts[2], +parts[4], +parts[5], +parts[6]) : null;
+    // Browsers substitute the current time if no modification date is available.
+    const realDate = date && Number.isFinite(date.getTime()) && Math.abs(Date.now() - date.getTime()) > 1500;
+    if (realDate) {
+      const day = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+      const time = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+      versionLabel.textContent = "Wersja: " + day + " • " + time;
+    } else {
+      versionLabel.textContent = "Wersja: data niedostępna";
+    }
+  }
   const scope = new URL("./", location.href);
   const canonical = new URL("index.html", scope);
   let registration, busy = false, reloadRequested = false, hadController = !!navigator.serviceWorker?.controller;
