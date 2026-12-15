@@ -2200,6 +2200,52 @@
       display: none;
       white-space: nowrap;
     }
+    /* Small launcher gnome for the PWA update test. */
+    .launcher-gnome {
+      position: relative;
+      width: 76px;
+      height: 85px;
+      flex: 0 0 85px;
+      align-self: center;
+      pointer-events: none;
+    }
+    .launcher-gnome span { position: absolute; display: block; }
+    .launcher-gnome .gnome-shadow {
+      left: 10px; bottom: 1px; width: 56px; height: 8px;
+      background: rgba(41, 69, 60, .12); border-radius: 50%;
+    }
+    .launcher-gnome .gnome-boots {
+      left: 19px; bottom: 5px; width: 17px; height: 9px;
+      background: #39434a; border-radius: 9px 5px 4px 4px;
+      box-shadow: 21px 0 #39434a;
+    }
+    .launcher-gnome .gnome-coat {
+      left: 15px; bottom: 12px; width: 46px; height: 36px;
+      background: linear-gradient(110deg, #639178, #386852);
+      border-radius: 21px 21px 12px 12px;
+      border: 1px solid #315b48;
+    }
+    .launcher-gnome .gnome-beard {
+      left: 19px; top: 34px; width: 38px; height: 42px;
+      background: linear-gradient(115deg, #fffdfa, #dfe5e6);
+      clip-path: polygon(0 0, 100% 0, 94% 50%, 80% 79%, 51% 100%, 22% 79%, 6% 50%);
+      border-radius: 16px 16px 0 0;
+    }
+    .launcher-gnome .gnome-cap {
+      left: 11px; top: 1px; width: 54px; height: 41px;
+      background: linear-gradient(115deg, #e95b57 8%, #c93c39 60%, #a6282c);
+      clip-path: polygon(50% 0, 63% 14%, 72% 34%, 97% 88%, 100% 100%, 0 100%, 3% 88%, 30% 34%, 41% 14%);
+      border-radius: 0 0 8px 8px;
+    }
+    .launcher-gnome .gnome-brim {
+      left: 10px; top: 38px; width: 56px; height: 8px;
+      border-radius: 50%; background: #b93034;
+    }
+    .launcher-gnome .gnome-nose {
+      left: 30px; top: 43px; width: 16px; height: 13px;
+      border-radius: 50%; background: #f1bd96;
+      box-shadow: inset -2px -2px 0 #d9a37f;
+    }
   </style>
 </head>
 <body>
@@ -2248,6 +2294,15 @@
         </div>
         <span class="strip-arrow">▶</span>
       </button>
+    </div>
+    <div class="launcher-gnome" role="img" aria-label="Krasnal w czerwonej czapce">
+      <span class="gnome-shadow"></span>
+      <span class="gnome-boots"></span>
+      <span class="gnome-coat"></span>
+      <span class="gnome-beard"></span>
+      <span class="gnome-cap"></span>
+      <span class="gnome-brim"></span>
+      <span class="gnome-nose"></span>
     </div>
   </div>
 
