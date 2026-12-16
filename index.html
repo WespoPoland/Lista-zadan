@@ -344,12 +344,12 @@
       display: none;
       margin-top: 8px;
       padding: 8px 10px;
-      background: #fffbeb;
-      border: 1px dashed #eab308;
+      background: #FCFBFE;
+      border: 1.5px solid #CEC5DC;
       border-radius: 8px;
       font-size: 0.74rem;
       line-height: 1.35;
-      color: #713f12;
+      color: #5C506F;
       font-variant-numeric: tabular-nums;
       overflow-wrap: break-word;
     }
@@ -357,7 +357,7 @@
       display: block;
     }
     .weekly-debug-diag strong {
-      color: #422006;
+      color: #5C506F;
     }
     .weekly-diag-head {
       display: flex;
@@ -366,12 +366,12 @@
       gap: 8px;
       margin-bottom: 5px;
       font-weight: 800;
-      color: #422006;
+      color: #5C506F;
     }
     .weekly-diag-close {
-      background: rgba(113, 63, 18, 0.12);
-      color: #422006;
-      border: 1px solid rgba(234, 179, 8, 0.65);
+      background: #F8F6FB;
+      color: #5C506F;
+      border: 1px solid #CEC5DC;
       border-radius: 6px;
       padding: 1px 7px;
       font-size: 0.7rem;
@@ -382,17 +382,19 @@
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      border: 1px solid rgba(202, 138, 4, 0.55);
+      background: #FCFBFE;
+      border: 1px solid #CEC5DC;
       font-size: 0.71rem;
       line-height: 1.28;
-      color: #5c340e;
+      color: #5C506F;
       font-variant-numeric: tabular-nums;
     }
     .weekly-calc-table th,
     .weekly-calc-table td {
       padding: 3px 5px;
-      border-bottom: 1px dashed rgba(202, 138, 4, 0.35);
-      border-right: 1px dashed rgba(202, 138, 4, 0.45);
+      background: #FCFBFE;
+      border-bottom: 1px solid #CEC5DC;
+      border-right: 1px solid #CEC5DC;
       overflow-wrap: anywhere;
       word-break: break-word;
       vertical-align: top;
@@ -403,9 +405,9 @@
     }
     .weekly-calc-table th {
       font-weight: 800;
-      color: #422006;
+      color: #5C506F;
       text-align: left;
-      border-bottom: 1px solid rgba(202, 138, 4, 0.55);
+      border-bottom: 1px solid #CEC5DC;
     }
     .weekly-calc-table tr:last-child td {
       border-bottom: none;
@@ -413,7 +415,7 @@
     .weekly-calc-table td:first-child {
       width: 34%;
       font-weight: 700;
-      color: #422006;
+      color: #5C506F;
     }
     .weekly-calc-table td:last-child {
       width: 66%;
@@ -427,34 +429,36 @@
       text-align: center;
     }
     .weekly-daily-breakdown-table .daily-breakdown-total td {
-      border-top: 1px solid rgba(202, 138, 4, 0.55);
+      border-top: 1px solid #CEC5DC;
       font-weight: 800;
     }
     .weekly-prev-weeks-block {
       margin-top: 7px;
       padding-top: 6px;
-      border-top: 1px dashed rgba(202, 138, 4, 0.55);
+      border-top: 1px solid #CEC5DC;
     }
     .weekly-prev-weeks-title {
       font-weight: 800;
-      color: #422006;
+      color: #5C506F;
       margin-bottom: 4px;
     }
     .weekly-prev-weeks-table {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      border: 1px solid rgba(202, 138, 4, 0.55);
+      background: #FCFBFE;
+      border: 1px solid #CEC5DC;
       font-size: 0.71rem;
       line-height: 1.25;
-      color: #5c340e;
+      color: #5C506F;
       font-variant-numeric: tabular-nums;
     }
     .weekly-prev-weeks-table th,
     .weekly-prev-weeks-table td {
       padding: 3px 3px;
-      border-bottom: 1px dashed rgba(202, 138, 4, 0.35);
-      border-right: 1px dashed rgba(202, 138, 4, 0.45);
+      background: #FCFBFE;
+      border-bottom: 1px solid #CEC5DC;
+      border-right: 1px solid #CEC5DC;
       overflow-wrap: anywhere;
       word-break: break-word;
       vertical-align: middle;
@@ -464,8 +468,8 @@
       border-right: none;
     }
 .weekly-prev-weeks-table th {
-  color: #422006;
-  border-bottom: 1px solid rgba(202, 138, 4, 0.55);
+  color: #5C506F;
+  border-bottom: 1px solid #CEC5DC;
     }
     .weekly-prev-weeks-table tr:last-child td {
       border-bottom: none;
@@ -480,7 +484,7 @@
 
 .weekly-prev-weeks-table th:nth-child(3) { width: 21%; text-align: center;}
 .weekly-prev-weeks-table td:nth-child(3) { width: 21%; text-align: right;}
-.weekly-prev-weeks-table tbody tr:first-child td:nth-child(3) { font-weight: 700; }
+.weekly-prev-weeks-table tbody td:nth-child(3) .kasa-earned-line { font-weight: 700; }
 
 .weekly-prev-weeks-table th:nth-child(4),
 .weekly-prev-weeks-table td:nth-child(4) { width: 17%; }
@@ -537,29 +541,37 @@
     }
 
     .weekly-kieszonkowe-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-family: inherit;
       font-weight: 800;
       font-size: 0.94rem;
-      color: #1b436e;
+      line-height: 1.1;
+      color: #5C506F;
       white-space: nowrap;
       flex-shrink: 0;
-      background: transparent;
-      border: none;
-      padding: 4px 6px;
-      margin: -4px -6px;
+      background: #F8F6FB;
+      border: 1.5px solid #CEC5DC;
+      padding: 6px 10px;
+      min-height: 36px;
+      margin: 0;
       border-radius: 8px;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
     .weekly-kieszonkowe-title:hover {
-      background: #eef6fd;
+      background: #F8F6FB;
+      border-color: #CEC5DC;
+      color: #5C506F;
     }
     .weekly-kieszonkowe-title:active {
       transform: scale(0.97);
     }
     .weekly-kieszonkowe-title.is-expanded {
-      background: #fef9c3;
-      color: #713f12;
+      background: #F8F6FB;
+      border-color: #CEC5DC;
+      color: #5C506F;
     }
 
     .allowance-pill-progress {
@@ -3950,7 +3962,7 @@
         `<div class="weekly-prev-weeks-block"><div class="weekly-prev-weeks-title">Dzisiejsze punkty</div>` +
         `<table class="weekly-calc-table weekly-daily-breakdown-table">` +
         `<colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>` +
-        `<thead><tr><th scope="col">Źródło</th><th scope="col">Zatwierdzone</th><th scope="col">Oczekujące</th></tr></thead>` +
+        `<thead><tr><th scope="col">Źródło</th><th scope="col">Zatwierdz.</th><th scope="col">Oczekujące</th></tr></thead>` +
         `<tbody>${dailyRows}<tr class="daily-breakdown-total"><td>Razem</td><td>${dayBdDiag.approved} pkt</td><td>${dayBdDiag.pending} pkt</td></tr></tbody></table></div>`;
 
       let prevWeeksHtml = "";
@@ -3964,7 +3976,7 @@
           return `<tr>` +
             `<td>${escapeHtml(String(item.weekNo))}</td>` +
             `<td>${escapeHtml(item.dateStart)}<br/>${escapeHtml(item.dateEnd)}</td>` +
-            `<td>${escapeHtml(item.zlEarnedStr)}<br/>${escapeHtml(item.zlMaxStr)}</td>` +
+            `<td><span class="kasa-earned-line">${escapeHtml(item.zlEarnedStr)}</span><br/>${escapeHtml(item.zlMaxStr)}</td>` +
             `<td>${escapeHtml(item.pctStr)}</td>` +
             `<td>${escapeHtml(item.ptsStr)}</td>` +
             `</tr>`;
