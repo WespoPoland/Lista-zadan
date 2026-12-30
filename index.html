@@ -239,6 +239,31 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+.overdue-day-separator {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin: 14px 0 8px;
+    }
+ 
+    .overdue-date-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #F8D7DA;
+      border: 1px solid #E7A1A8;
+      color: #B00040;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .strip-arrow {
       font-size: 1rem;
       font-weight: 800;
@@ -2832,6 +2857,8 @@
   let historyLegendFilter = "all";
   let historyDate = new Date();
   let historyLockedOrder = null;
+  // Przechowuje ID zadań zaakceptowanych w bieżącej wizycie, aby nie znikały do ponownego wejścia
+  let historyKeepVisibleIds = new Set();
   let draftUserGoals = null;
   let weeklyDiagExpanded = false;
   let statsBadgeMode = 0; // 0: kwota/minuty, 1: punkty, 2: procenty
@@ -3261,6 +3288,7 @@
     document.getElementById("view-parent").style.display = viewName === "parent" ? "block" : "none";
     window.scrollTo(0, 0);
   }
+
 
   function updateLauncherVisibility() {
     const testBtn = document.getElementById("tile-test-btn");
@@ -4287,8 +4315,7 @@
           </div>
         ` : ""}
       </div>
-    `;
-  }
+    `;  }
 
   function renderPreviewTaskItem(task) {
     return `
@@ -4387,6 +4414,7 @@
 
   // PANEL RODZICA
   function openParentPanel() {
+    historyKeepVisibleIds.clear();
     historyDate = new Date();
     selectedTaskSchedule = "all";
     syncScheduleTilesUI();
@@ -4956,6 +4984,7 @@
 
   // Historia
   window.changeHistoryDay = (deltaDays) => {
+    historyKeepVisibleIds.clear();
     const candidate = new Date(historyDate);
     candidate.setDate(candidate.getDate() + deltaDays);
     if (getTodayKey(candidate) > getTodayKey(new Date())) return;
@@ -4979,12 +5008,16 @@
     return { completed: {}, zoneBonuses: {}, dayBonusAwarded: false };
   }
 
-  window.reviewHistoryTask = async (taskId, decision) => {
+  window.reviewHistoryTask = async (taskId, decision, dateKeyOverride = null) => {
     const uid = parentManageUserId;
     const task = getTasksForUser(uid).find(t => t.id === taskId);
     if (!task) return;
 
-    const targetDate = new Date(historyDate);
+    let targetDate = new Date(historyDate);
+    if (dateKeyOverride && /^\d{4}-\d{2}-\d{2}$/.test(dateKeyOverride)) {
+      const [yy, mm, dd] = dateKeyOverride.split("-").map(Number);
+      targetDate = new Date(yy, mm - 1, dd);
+    }
     const dayRecord = await loadDayRecordForDate(targetDate, uid);
     const oldBd = getDayPointsBreakdown(dayRecord, targetDate, uid);
 
@@ -5034,6 +5067,8 @@
       uid
     );
 
+    const visKey = dateKeyOverride ? `${dateKeyOverride}__${taskId}` : taskId;
+    historyKeepVisibleIds.add(visKey);
     renderHistoryView(false);
   };
 
@@ -5091,6 +5126,7 @@
   };
 
   window.setHistoryLegendFilter = (filterKey) => {
+    historyKeepVisibleIds.clear();
     if (filterKey === "all") {
       historyLegendFilter = "all";
     } else if (historyLegendFilter === filterKey) {
@@ -5100,6 +5136,89 @@
     }
     renderHistoryView(false);
   };
+
+  async function loadOverduePendingDays(uid, currentDateKey, daysBack = 30) {
+    const [yy, mm, dd] = currentDateKey.split("-").map(Number);
+    const baseDate = new Date(yy, mm - 1, dd);
+
+    const dayPromises = [];
+    for (let i = 1; i <= daysBack; i++) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - i);
+      const dKey = getTodayKey(d);
+      dayPromises.push(
+        loadDayRecordForDate(d, uid).then(record => ({ d, dKey, record }))
+      );
+    }
+
+    const allDays = await Promise.all(dayPromises);
+    const results = [];
+
+    for (const { d, dKey, record } of allDays) {
+      const completedMap = record?.completed || {};
+      const scheduledTasks = sortTasks(getTasksForUser(uid).filter(t => isTaskForDate(t, d)));
+
+      const pendingItems = [];
+      scheduledTasks.forEach(t => {
+        const done = completedMap[t.id];
+        const st = getEntryStatus(done);
+        const visKey = `${dKey}__${t.id}`;
+        if (st === "pending" || historyKeepVisibleIds.has(visKey)) {
+          pendingItems.push({ task: t, done, st, dKey });
+        }
+      });
+
+      if (pendingItems.length > 0) {
+        results.push({ dateObj: d, dateKey: dKey, items: pendingItems });
+      }
+    }
+    return results;
+  }
+
+  function renderHistoryRowHtml(t, done, st, sortGroup, rowCssClass, liveStatus, dateKeyOverride = null) {
+    const fullPts = getEntryFullPoints(done, t);
+    const halfPts = getHalfPoints(fullPts);
+    const timeLabel = done?.timeStr ? `${done.timeStr} • ` : "";
+
+    let desc = "";
+    if (st === "approved") {
+      const timing = done.onTime === false ? "Po czasie" : "Na czas";
+      const imp = done.wasImproved ? " • Po poprawie" : "";
+      desc = `${timeLabel}${timing}${imp} (+${fullPts} pkt)`;
+    } else if (st === "improve") {
+      desc = `${timeLabel}Do poprawy (+${halfPts} / ${fullPts} pkt)`;
+    } else if (st === "rejected") {
+      desc = `${timeLabel}Odrzucone (0 pkt)`;
+    } else if (st === "pending") {
+      const imp = done.wasImproved ? "Poprawione • " : "";
+      desc = `${timeLabel}${imp}DO AKCEPTACJI (+${fullPts} pkt)`;
+    } else if (sortGroup === 4) {
+      desc = `Nie zrobione po czasie`;
+    } else {
+      const isActiveNow = liveStatus && liveStatus.active === t.zone;
+      desc = `${isActiveNow ? "Otwarte teraz" : "Do zrobienia w przyszłości"}`;
+    }
+
+    const okActive = st === "approved" ? "active" : "";
+    const impActive = st === "improve" ? "active" : "";
+    const rejActive = st === "rejected" ? "active" : "";
+    const zoneIconHtml = `<span class="hist-zone-icon ${t.zone}" title="${ZONE_LABELS[t.zone]}">${HISTORY_ZONE_ICONS[t.zone] || ""}</span>`;
+    const dateArg = dateKeyOverride ? `, '${dateKeyOverride}'` : "";
+
+    return `
+      <div class="log-row ${rowCssClass}">
+        <div class="log-info">
+          <div class="log-title-line">${escapeHtml(t.title)}</div>
+          <div class="log-meta-line">${desc}</div>
+        </div>
+        <div class="log-review-btns">
+          ${zoneIconHtml}
+          <button class="rev-btn ok ${okActive}" onclick="reviewHistoryTask('${t.id}', 'approved'${dateArg})" title="Zatwierdź (100% pkt)">OK</button>
+          <button class="rev-btn improve ${impActive}" onclick="reviewHistoryTask('${t.id}', 'improve'${dateArg})" title="Do poprawy (50% pkt)">Do poprawy</button>
+          <button class="rev-btn reject ${rejActive}" onclick="reviewHistoryTask('${t.id}', 'rejected'${dateArg})" title="Odrzuć (0 pkt)">Odrzucam</button>
+        </div>
+      </div>
+    `;
+  }
 
   async function renderHistoryView(forceSort = true) {
     const uid = parentManageUserId;
@@ -5182,6 +5301,11 @@
       });
     }
 
+    const overduePendingDays = await loadOverduePendingDays(uid, dateKey, 30);
+    const cPendOverdue = overduePendingDays.reduce((sum, dayObj) => {
+      return sum + dayObj.items.filter(item => item.st === "pending").length;
+    }, 0);
+
     const cPend = classified.filter(x => x.sortGroup === 1).length;
     const cImp = classified.filter(x => x.sortGroup === 2).length;
     const cOk = classified.filter(x => x.sortGroup === 3).length;
@@ -5193,9 +5317,10 @@
     const histDayPct = maxDayPts > 0 ? Math.min(100, Math.round((histBd.total / maxDayPts) * 100)) : 0;
 
     const activeCls = (key) => (historyLegendFilter === key ? "active-filter" : "");
+    const pendCountLabel = cPendOverdue > 0 ? `${cPend}/${cPendOverdue}` : `${cPend}`;
 
     document.getElementById("hist-legend-chips").innerHTML =
-      `<button type="button" class="legend-chip legend-pend ${activeCls("pend")}" data-hfilter="pend" onclick="setHistoryLegendFilter('pend')">Akceptacja <span class="legend-cnt">${cPend}</span></button>` +
+      `<button type="button" class="legend-chip legend-pend ${activeCls("pend")}" data-hfilter="pend" onclick="setHistoryLegendFilter('pend')">Akceptacja <span class="legend-cnt">${pendCountLabel}</span></button>` +
       `<button type="button" class="legend-chip legend-imp ${activeCls("imp")}" data-hfilter="imp" onclick="setHistoryLegendFilter('imp')">Poprawa <span class="legend-cnt">${cImp}</span></button>` +
       `<button type="button" class="legend-chip legend-ok ${activeCls("ok")}" data-hfilter="ok" onclick="setHistoryLegendFilter('ok')">OK <span class="legend-cnt">${cOk}</span></button>` +
       `<button type="button" class="legend-chip legend-rej ${activeCls("rej")}" data-hfilter="rej" onclick="setHistoryLegendFilter('rej')">Zaległe <span class="legend-cnt">${cRej}</span></button>` +
@@ -5205,64 +5330,48 @@
     const groupByFilter = { pend: 1, imp: 2, ok: 3, rej: 4, fut: 5 };
     const filteredClassified = historyLegendFilter === "all"
       ? classified
-      : classified.filter(x => x.sortGroup === groupByFilter[historyLegendFilter]);
+      : classified.filter(x => x.sortGroup === groupByFilter[historyLegendFilter] || historyKeepVisibleIds.has(x.task.id));
 
     const el = document.getElementById("admin-logs-list");
 
-    if (classified.length === 0) {
+    if (classified.length === 0 && (historyLegendFilter !== "pend" || overduePendingDays.length === 0)) {
       el.innerHTML = `<p style="color:var(--muted); text-align:center;">Brak zaplanowanych zadań na ten dzień (${USER_LABELS[uid]}).</p>`;
       return;
     }
 
-    if (filteredClassified.length === 0) {
+    if (filteredClassified.length === 0 && (historyLegendFilter !== "pend" || overduePendingDays.length === 0)) {
       el.innerHTML = `<p style="color:var(--muted); text-align:center;">Brak zadań w wybranym filtrze.</p>`;
       return;
     }
 
-    el.innerHTML = filteredClassified.map(({ task: t, done, st, sortGroup, rowCssClass }) => {
-      const fullPts = getEntryFullPoints(done, t);
-      const halfPts = getHalfPoints(fullPts);
-      const timeLabel = done?.timeStr ? `${done.timeStr} • ` : "";
+    let listHtml = filteredClassified
+      .map(({ task: t, done, st, sortGroup, rowCssClass }) =>
+        renderHistoryRowHtml(t, done, st, sortGroup, rowCssClass, liveStatus, null)
+      )
+      .join("");
 
-      let desc = "";
-      if (st === "approved") {
-        const timing = done.onTime === false ? "Po czasie" : "Na czas";
-        const imp = done.wasImproved ? " • Po poprawie" : "";
-        desc = `${timeLabel}${timing}${imp} (+${fullPts} pkt)`;
-      } else if (st === "improve") {
-        desc = `${timeLabel}Do poprawy (+${halfPts} / ${fullPts} pkt)`;
-      } else if (st === "rejected") {
-        desc = `${timeLabel}Odrzucone (0 pkt)`;
-      } else if (st === "pending") {
-        const imp = done.wasImproved ? "Poprawione • " : "";
-        desc = `${timeLabel}${imp}DO AKCEPTACJI (+${fullPts} pkt)`;
-      } else if (sortGroup === 4) {
-        desc = `Nie zrobione po czasie`;
-      } else {
-        const isActiveNow = liveStatus && liveStatus.active === t.zone;
-        desc = `${isActiveNow ? "Otwarte teraz" : "Do zrobienia w przyszłości"}`;
-      }
-
-      const okActive = st === "approved" ? "active" : "";
-      const impActive = st === "improve" ? "active" : "";
-      const rejActive = st === "rejected" ? "active" : "";
-      const zoneIconHtml = `<span class="hist-zone-icon ${t.zone}" title="${ZONE_LABELS[t.zone]}">${HISTORY_ZONE_ICONS[t.zone] || ""}</span>`;
-
-      return `
-        <div class="log-row ${rowCssClass}">
-          <div class="log-info">
-            <div class="log-title-line">${escapeHtml(t.title)}</div>
-            <div class="log-meta-line">${desc}</div>
+    if (historyLegendFilter === "pend" && overduePendingDays.length > 0) {
+      listHtml += overduePendingDays.map(({ dateObj, dateKey: dKey, items }) => {
+        const wdLabel = daysPl[dateObj.getDay()];
+        const dateLabel = dateObj.toLocaleDateString("pl-PL");
+        const separatorHtml = `
+          <div class="overdue-day-separator">
+            <span class="overdue-date-pill">${wdLabel}, ${dateLabel}</span>
           </div>
-          <div class="log-review-btns">
-            ${zoneIconHtml}
-            <button class="rev-btn ok ${okActive}" onclick="reviewHistoryTask('${t.id}', 'approved')" title="Zatwierdź (100% pkt)">OK</button>
-            <button class="rev-btn improve ${impActive}" onclick="reviewHistoryTask('${t.id}', 'improve')" title="Do poprawy (50% pkt)">Do poprawy</button>
-            <button class="rev-btn reject ${rejActive}" onclick="reviewHistoryTask('${t.id}', 'rejected')" title="Odrzuć (0 pkt)">Odrzucam</button>
-          </div>
-        </div>
-      `;
-    }).join("");
+        `;
+        const rowsHtml = items.map(({ task: t, done, st }) => {
+          let rowCssClass = "cat-4";
+          let sortGroup = 1;
+          if (st === "approved") { rowCssClass = "cat-1"; sortGroup = 3; }
+          else if (st === "improve") { rowCssClass = "cat-2"; sortGroup = 2; }
+          else if (st === "rejected") { rowCssClass = "cat-3"; sortGroup = 4; }
+          return renderHistoryRowHtml(t, done, st, sortGroup, rowCssClass, null, dKey);
+        }).join("");
+        return separatorHtml + rowsHtml;
+      }).join("");
+    }
+
+    el.innerHTML = listHtml;
   }
 
   // PWA UPDATE GUARD — preserve this block in future versions.
